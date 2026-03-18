@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrendZone Fashion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-serif { font-family: 'Playfair Display', serif; }
+
+        .circular-text {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            animation: spin 20s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Product card hover */
+        .product-card { transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .product-card:hover { transform: translateY(-6px); }
+        .product-card:hover .card-img { transform: scale(1.05); }
+        .card-img { transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .product-card:hover .quick-add { opacity: 1; transform: translateY(0); }
+        .quick-add {
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.3s ease;
+        }
+
+        /* Category cards */
+        .cat-card img { transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .cat-card:hover img { transform: scale(1.08); }
+        .cat-card:hover .cat-overlay { background: rgba(0,0,0,0.3); }
+        .cat-overlay { transition: background 0.4s ease; }
+
+        /* Wishlist heart */
+        .wishlist-btn:hover svg { fill: #ef4444; stroke: #ef4444; }
+        .wishlist-btn svg { transition: all 0.2s ease; }
+
+        /* Marquee */
+        .marquee-track { animation: marquee 28s linear infinite; }
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* Tab underline */
+        .tab-btn.active { color: #111; }
+        .tab-btn.active::after { transform: scaleX(1); }
+        .tab-btn::after {
+            content: '';
+            display: block;
+            height: 2px;
+            background: #111;
+            transform: scaleX(0);
+            transition: transform 0.25s ease;
+            transform-origin: left;
+        }
+
+        /* Star rating */
+        .stars { color: #f59e0b; letter-spacing: 1px; }
+
+        /* Sale badge pulse */
+        @keyframes badgePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .badge-sale { animation: badgePulse 2s ease-in-out infinite; }
+
+        /* Promo banner shimmer */
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .promo-shimmer {
+            background: linear-gradient(90deg, #1a1a1a 0%, #3a3a3a 50%, #1a1a1a 100%);
+            background-size: 200% auto;
+            animation: shimmer 4s linear infinite;
+        }
+
+        /* Brand logos grayscale */
+        .brand-logo { filter: grayscale(100%) opacity(0.4); transition: all 0.3s ease; }
+        .brand-logo:hover { filter: grayscale(0%) opacity(1); }
+
+        /* Newsletter input */
+        .nl-input:focus { outline: none; border-color: #111; }
+
+        /* Scrollbar hide */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#fafafa] text-zinc-900 antialiased min-h-screen flex flex-col items-center">
+
+    <!-- Navbar -->
+    <nav class="md:px-12 flex w-full max-w-[90rem] pt-8 pr-6 pb-8 pl-6 items-center justify-between">
+        <div class="text-2xl font-semibold tracking-tight">YourCompanyName</div>
+        <div class="hidden md:flex space-x-10">
+            <a href="#" class="text-base font-medium text-zinc-900">Home</a>
+            <a href="#" class="text-base font-medium text-zinc-600 hover:text-zinc-900 transition-colors">New Arrival</a>
+            <a href="#" class="text-base font-medium text-zinc-600 hover:text-zinc-900 transition-colors">Shop</a>
+            <a href="#" class="text-base font-medium text-zinc-600 hover:text-zinc-900 transition-colors">Contact</a>
+            <a href="#" class="text-base font-medium text-zinc-600 hover:text-zinc-900 transition-colors">About Us</a>
+        </div>
+        <div class="flex items-center space-x-6">
+            <button class="text-zinc-700 hover:text-black transition-colors">
+                <i data-lucide="search" stroke-width="1.5" class="w-5 h-5"></i>
+            </button>
+            <button class="text-zinc-700 hover:text-black transition-colors relative">
+                <i data-lucide="shopping-bag" stroke-width="1.5" class="w-5 h-5"></i>
+                <span class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-yellow-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">3</span>
+            </button>
+            <button class="hidden md:block border border-zinc-300 rounded-full px-7 py-2.5 text-base font-medium hover:bg-zinc-100 transition-colors">Sign In</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="w-full max-w-[90rem] px-6 md:px-12 flex-grow flex flex-col mt-12 md:mt-20">
+
+        <!-- Hero Section -->
+        <section class="relative w-full flex flex-col items-center justify-center text-center px-4">
+            <div class="hidden lg:flex absolute left-8 top-1/2 -translate-y-1/2 w-32 h-32 items-center justify-center">
+                <div class="relative w-full h-full flex items-center justify-center">
+                    <div class="absolute inset-0 border-[1px] border-dashed border-zinc-300 rounded-full circular-text"></div>
+                    <button class="w-12 h-12 bg-white rounded-full shadow-sm border border-zinc-100 flex items-center justify-center z-10 hover:scale-105 transition-transform">
+                        <i data-lucide="play" stroke-width="1.5" class="w-5 h-5 ml-1 text-black"></i>
+                    </button>
+                </div>
+            </div>
+            <h1 class="text-6xl md:text-[5.5rem] leading-[1.05] font-semibold tracking-tight max-w-4xl text-black">
+                Elevate Your Style With<br>Bold Fashion
+            </h1>
+            <div class="hidden lg:flex absolute right-16 top-1/2 -translate-y-1/2 items-center">
+                <div class="flex -space-x-3">
+                    <img class="w-12 h-12 rounded-full border-2 border-[#fafafa] object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Avatar">
+                    <img class="w-12 h-12 rounded-full border-2 border-[#fafafa] object-cover" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80" alt="Avatar">
+                    <div class="w-12 h-12 rounded-full border-2 border-[#fafafa] bg-black text-white flex items-center justify-center text-lg z-10">
+                        <i data-lucide="plus" stroke-width="1.5" class="w-5 h-5"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Masonry Grid Gallery -->
+        <section class="w-full mt-16 md:mt-24 mb-24">
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 md:gap-6 items-start">
+                <div class="flex flex-col gap-4 md:gap-6">
+                    <div class="relative w-full aspect-[4/5] rounded-[2rem] overflow-hidden bg-orange-500">
+                        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80" alt="Orange outfit" class="w-full h-full object-cover mix-blend-overlay opacity-60">
+                    </div>
+                    <div class="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-orange-400">
+                        <img src="https://images.unsplash.com/photo-1514315384763-ba401779410f?auto=format&fit=crop&w=600&q=80" alt="Kid in colorful suit" class="w-full h-full object-cover mix-blend-overlay opacity-80">
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4 md:gap-6 md:mt-12">
+                    <div class="relative w-full aspect-[1/2] rounded-[2rem] overflow-hidden bg-emerald-500">
+                        <img src="https://images.unsplash.com/photo-1618244972963-dbee1a7edc95?auto=format&fit=crop&w=600&q=80" alt="Green coat" class="w-full h-full object-cover mix-blend-overlay opacity-70">
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4 md:gap-6 items-center">
+                    <div class="w-8 h-8 text-orange-400 mb-2 hidden md:block">
+                        <i data-lucide="sun" stroke-width="1.5" class="w-full h-full"></i>
+                    </div>
+                    <div class="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-yellow-500">
+                        <img src="https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/917d6f93-fb36-439a-8c48-884b67b35381_1600w.jpg" alt="Yellow hat" class="w-full h-full object-cover mix-blend-overlay opacity-80">
+                    </div>
+                    <button class="mt-4 bg-[#1a1a1a] text-white rounded-full px-8 py-4 flex items-center space-x-3 hover:bg-black transition-colors shadow-lg">
+                        <span class="text-base font-medium">Explore Collections</span>
+                        <i data-lucide="arrow-up-right" stroke-width="1.5" class="w-5 h-5 text-yellow-500"></i>
+                    </button>
+                </div>
+                <div class="flex flex-col gap-4 md:gap-6 md:mt-12">
+                    <div class="relative w-full aspect-[2/3] rounded-[2rem] overflow-hidden bg-sky-400">
+                        <img src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=600&q=80" alt="Blue outfit" class="w-full h-full object-cover mix-blend-overlay opacity-80">
+                    </div>
+                </div>
+                <div class="flex flex-col gap-4 md:gap-6">
+                    <div class="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-emerald-300">
+                        <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80" alt="Red glasses" class="w-full h-full object-cover mix-blend-overlay opacity-80">
+                    </div>
+                    <div class="relative w-full aspect-[4/3] rounded-[2rem] overflow-hidden bg-emerald-800">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" alt="Green suit" class="w-full h-full object-cover mix-blend-overlay opacity-60">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- ECOMMERCE SECTIONS START HERE -->
+        <!-- ============================================================ -->
+
+        <!-- ① PROMO BANNER -->
+        <section class="w-full mb-20">
+            <div class="promo-shimmer rounded-[2rem] px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <span class="text-yellow-400 text-2xl">✦</span>
+                    <p class="text-white font-semibold text-base tracking-wide">SUMMER SALE — Up to <span class="text-yellow-400">50% OFF</span> on selected styles. Free shipping on orders over $80.</p>
+                </div>
+                <a href="#" class="flex-shrink-0 bg-yellow-400 text-black font-semibold text-sm rounded-full px-6 py-2.5 hover:bg-yellow-300 transition-colors">Shop the Sale →</a>
+            </div>
+        </section>
+
+        <!-- ② SHOP BY CATEGORY -->
+        <section class="w-full mb-24">
+            <div class="flex items-end justify-between mb-10">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-zinc-400 font-medium mb-2">Browse</p>
+                    <h2 class="font-serif text-4xl md:text-5xl font-semibold text-black leading-tight">Shop by Category</h2>
+                </div>
+                <a href="#" class="hidden md:flex items-center gap-2 text-sm font-medium text-zinc-500 hover:text-black transition-colors group">
+                    All Categories
+                    <i data-lucide="arrow-right" stroke-width="1.5" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
+                <!-- Category 1: Women -->
+                <div class="cat-card relative rounded-[1.75rem] overflow-hidden aspect-[3/4] cursor-pointer group">
+                    <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80" alt="Women" class="w-full h-full object-cover">
+                    <div class="cat-overlay absolute inset-0 bg-black/20 flex flex-col justify-end p-6">
+                        <span class="text-white/70 text-xs uppercase tracking-widest font-medium mb-1">120+ Items</span>
+                        <h3 class="text-white text-2xl font-serif font-semibold">Women</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/90 text-sm font-medium">
+                            Shop Now <i data-lucide="arrow-up-right" stroke-width="2" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Category 2: Men -->
+                <div class="cat-card relative rounded-[1.75rem] overflow-hidden aspect-[3/4] cursor-pointer group md:mt-8">
+                    <img src="https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=600&q=80" alt="Men" class="w-full h-full object-cover">
+                    <div class="cat-overlay absolute inset-0 bg-black/20 flex flex-col justify-end p-6">
+                        <span class="text-white/70 text-xs uppercase tracking-widest font-medium mb-1">95+ Items</span>
+                        <h3 class="text-white text-2xl font-serif font-semibold">Men</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/90 text-sm font-medium">
+                            Shop Now <i data-lucide="arrow-up-right" stroke-width="2" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Category 3: Accessories -->
+                <div class="cat-card relative rounded-[1.75rem] overflow-hidden aspect-[3/4] cursor-pointer group">
+                    <img src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=600&q=80" alt="Accessories" class="w-full h-full object-cover">
+                    <div class="cat-overlay absolute inset-0 bg-black/20 flex flex-col justify-end p-6">
+                        <span class="text-white/70 text-xs uppercase tracking-widest font-medium mb-1">60+ Items</span>
+                        <h3 class="text-white text-2xl font-serif font-semibold">Accessories</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/90 text-sm font-medium">
+                            Shop Now <i data-lucide="arrow-up-right" stroke-width="2" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- Category 4: Footwear -->
+                <div class="cat-card relative rounded-[1.75rem] overflow-hidden aspect-[3/4] cursor-pointer group md:mt-8">
+                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80" alt="Footwear" class="w-full h-full object-cover">
+                    <div class="cat-overlay absolute inset-0 bg-black/20 flex flex-col justify-end p-6">
+                        <span class="text-white/70 text-xs uppercase tracking-widest font-medium mb-1">80+ Items</span>
+                        <h3 class="text-white text-2xl font-serif font-semibold">Footwear</h3>
+                        <div class="mt-3 flex items-center gap-2 text-white/90 text-sm font-medium">
+                            Shop Now <i data-lucide="arrow-up-right" stroke-width="2" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ③ NEW ARRIVALS (Tabbed Product Grid) -->
+        <section class="w-full mb-24">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-zinc-400 font-medium mb-2">Fresh Picks</p>
+                    <h2 class="font-serif text-4xl md:text-5xl font-semibold text-black leading-tight">New Arrivals</h2>
+                </div>
+                <!-- Tabs -->
+                <div class="flex gap-6 items-center" id="product-tabs">
+                    <button class="tab-btn active text-sm font-medium text-zinc-400 pb-1 transition-colors" data-tab="all">All</button>
+                    <button class="tab-btn text-sm font-medium text-zinc-400 pb-1 transition-colors hover:text-zinc-700" data-tab="women">Women</button>
+                    <button class="tab-btn text-sm font-medium text-zinc-400 pb-1 transition-colors hover:text-zinc-700" data-tab="men">Men</button>
+                    <button class="tab-btn text-sm font-medium text-zinc-400 pb-1 transition-colors hover:text-zinc-700" data-tab="accessories">Accessories</button>
+                </div>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-x-5 gap-y-10" id="product-grid">
+
+                <!-- Product 1 -->
+                <div class="product-card flex flex-col cursor-pointer" data-category="women">
+                    <div class="relative rounded-[1.5rem] overflow-hidden aspect-[3/4] bg-stone-100 mb-4">
+                        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=600&q=80" alt="Linen Wrap Dress" class="card-img w-full h-full object-cover">
+                        <div class="absolute top-4 left-4 flex flex-col gap-2">
+                            <span class="badge-sale bg-yellow-400 text-black text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">New</span>
+                        </div>
+                        <button class="wishlist-btn absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors">
+                            <i data-lucide="heart" stroke-width="1.5" class="w-4 h-4 text-zinc-600"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-4 left-4 right-4">
+                            <button class="w-full bg-black text-white text-sm font-semibold rounded-full py-3 hover:bg-zinc-800 transition-colors">Quick Add</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-sm font-semibold text-zinc-900 leading-tight">Linen Wrap Dress</h3>
+                            <span class="text-sm font-bold text-zinc-900 ml-2">$89</span>
+                        </div>
+                        <p class="text-xs text-zinc-400">Ivory / Sand / Rust</p>
+                        <div class="stars text-xs mt-1">★★★★★ <span class="text-zinc-400 font-normal">(42)</span></div>
+                    </div>
+                </div>
+
+                <!-- Product 2 -->
+                <div class="product-card flex flex-col cursor-pointer" data-category="men">
+                    <div class="relative rounded-[1.5rem] overflow-hidden aspect-[3/4] bg-slate-100 mb-4 md:mt-6">
+                        <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80" alt="Relaxed Linen Jacket" class="card-img w-full h-full object-cover">
+                        <button class="wishlist-btn absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors">
+                            <i data-lucide="heart" stroke-width="1.5" class="w-4 h-4 text-zinc-600"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-4 left-4 right-4">
+                            <button class="w-full bg-black text-white text-sm font-semibold rounded-full py-3 hover:bg-zinc-800 transition-colors">Quick Add</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-sm font-semibold text-zinc-900 leading-tight">Relaxed Linen Jacket</h3>
+                            <span class="text-sm font-bold text-zinc-900 ml-2">$145</span>
+                        </div>
+                        <p class="text-xs text-zinc-400">Stone / Olive / Navy</p>
+                        <div class="stars text-xs mt-1">★★★★☆ <span class="text-zinc-400 font-normal">(28)</span></div>
+                    </div>
+                </div>
+
+                <!-- Product 3 -->
+                <div class="product-card flex flex-col cursor-pointer" data-category="accessories">
+                    <div class="relative rounded-[1.5rem] overflow-hidden aspect-[3/4] bg-amber-50 mb-4">
+                        <img src="https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=600&q=80" alt="Structured Leather Tote" class="card-img w-full h-full object-cover">
+                        <div class="absolute top-4 left-4">
+                            <span class="bg-red-500 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">−20%</span>
+                        </div>
+                        <button class="wishlist-btn absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors">
+                            <i data-lucide="heart" stroke-width="1.5" class="w-4 h-4 text-zinc-600"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-4 left-4 right-4">
+                            <button class="w-full bg-black text-white text-sm font-semibold rounded-full py-3 hover:bg-zinc-800 transition-colors">Quick Add</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-sm font-semibold text-zinc-900 leading-tight">Structured Leather Tote</h3>
+                            <div class="ml-2 text-right">
+                                <span class="text-sm font-bold text-zinc-900 block">$119</span>
+                                <span class="text-xs line-through text-zinc-400">$149</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-zinc-400">Camel / Black / Cognac</p>
+                        <div class="stars text-xs mt-1">★★★★★ <span class="text-zinc-400 font-normal">(67)</span></div>
+                    </div>
+                </div>
+
+                <!-- Product 4 -->
+                <div class="product-card flex flex-col cursor-pointer" data-category="women">
+                    <div class="relative rounded-[1.5rem] overflow-hidden aspect-[3/4] bg-rose-50 mb-4 md:mt-6">
+                        <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80" alt="Oversized Blazer" class="card-img w-full h-full object-cover">
+                        <div class="absolute top-4 left-4">
+                            <span class="badge-sale bg-yellow-400 text-black text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">Trending</span>
+                        </div>
+                        <button class="wishlist-btn absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors">
+                            <i data-lucide="heart" stroke-width="1.5" class="w-4 h-4 text-zinc-600"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-4 left-4 right-4">
+                            <button class="w-full bg-black text-white text-sm font-semibold rounded-full py-3 hover:bg-zinc-800 transition-colors">Quick Add</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <div class="flex items-start justify-between">
+                            <h3 class="text-sm font-semibold text-zinc-900 leading-tight">Oversized Blazer</h3>
+                            <span class="text-sm font-bold text-zinc-900 ml-2">$175</span>
+                        </div>
+                        <p class="text-xs text-zinc-400">Cream / Charcoal / Blush</p>
+                        <div class="stars text-xs mt-1">★★★★★ <span class="text-zinc-400 font-normal">(89)</span></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-12 flex justify-center">
+                <button class="border border-zinc-300 rounded-full px-10 py-3.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 transition-all duration-300">
+                    View All Products
+                </button>
+            </div>
+        </section>
+
+        <!-- ④ FULL-WIDTH EDITORIAL CTA BANNER -->
+        <section class="w-full mb-24 rounded-[2.5rem] overflow-hidden relative min-h-[480px] flex items-center">
+            <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=1800&q=80" alt="Editorial" class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent"></div>
+            <div class="relative z-10 px-10 md:px-16 py-16 max-w-xl">
+                <p class="text-yellow-400 text-xs uppercase tracking-[0.3em] font-semibold mb-4">Summer Collection '25</p>
+                <h2 class="font-serif text-white text-4xl md:text-6xl font-semibold leading-[1.1] mb-6">
+                    Dress for the<br>moment ahead.
+                </h2>
+                <p class="text-white/70 text-base mb-8 max-w-sm leading-relaxed">
+                    Effortless pieces made for warm evenings, spontaneous adventures, and every story worth telling.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button class="bg-white text-black font-semibold rounded-full px-8 py-4 hover:bg-zinc-100 transition-colors text-sm">Shop Women</button>
+                    <button class="border border-white text-white font-semibold rounded-full px-8 py-4 hover:bg-white/10 transition-colors text-sm">Shop Men</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ⑤ BESTSELLERS HORIZONTAL SCROLL -->
+        <section class="w-full mb-24">
+            <div class="flex items-end justify-between mb-10">
+                <div>
+                    <p class="text-xs uppercase tracking-[0.2em] text-zinc-400 font-medium mb-2">Most Loved</p>
+                    <h2 class="font-serif text-4xl md:text-5xl font-semibold text-black leading-tight">Bestsellers</h2>
+                </div>
+                <div class="flex gap-3">
+                    <button id="scroll-left" class="w-10 h-10 rounded-full border border-zinc-300 flex items-center justify-center hover:bg-zinc-900 hover:border-zinc-900 hover:text-white transition-all group">
+                        <i data-lucide="arrow-left" stroke-width="2" class="w-4 h-4"></i>
+                    </button>
+                    <button id="scroll-right" class="w-10 h-10 rounded-full border border-zinc-300 flex items-center justify-center hover:bg-zinc-900 hover:border-zinc-900 hover:text-white transition-all group">
+                        <i data-lucide="arrow-right" stroke-width="2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="bestseller-scroll" class="flex gap-5 overflow-x-auto no-scrollbar pb-2 -mx-1 px-1 snap-x snap-mandatory">
+                <!-- BS 1 -->
+                <div class="product-card flex flex-col flex-shrink-0 w-56 snap-start cursor-pointer">
+                    <div class="relative rounded-[1.5rem] overflow-hidden aspect-[3/4] bg-zinc-100 mb-3">
+                        <img src="https://images.unsplash.com/photo-1594938298603-c8148c4b4ac3?auto=format&fit=crop&w=400&q=80" alt="" class="card-img w-full h-full object-cover">
+                        <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center">
+                            <i data-lucide="heart" stroke-width="1.5" class="w-3.5 h-3.5 text-zinc-600"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-3 left-3 right-3">
+                            <button class="w-full bg-black text-white text-xs font-semibold rounded-full py-2.5">Quick Add</button>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-zinc-900">Cropped Knit Top</h3>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <p class="text-xs text-zinc-400">Ecru / Sage</p>
+                        <span class="text-sm font-bold">$58</span>
+                    </div>
+                </div>
+                <!-- BS 2 -->
+                <div class="product-card flex flex-col flex-shrink-0 w-56 snap-start cursor-pointer mt-6">
+                    <div class="relative rounded-[1.5rem] overflow-hidden aspect-[3/4] bg-stone-100 mb-3">
+                        <img src="https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=400&q=80" alt="" class="card-img w-full h-full object-cover">
+                        <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center">
+                            <i data-lucide="heart" stroke-width="1.5" class="w-3.5 h-3.5 text-zinc-600"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-3 left-3 right-3">
+                            <button class="w-full bg-black text-white text-xs font-semibold rounded-full py-2.5">Quick Add</button>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-zinc-900">Leather Crossbody</h3>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <p class="text-xs text-zinc-400">Black / Tan</p>
+                        <span class="text-sm font-bold">$135</span>
+                    </div>
+                </div>
+                <!-- BS 3 -->
+                <div class="product-card flex flex-col flex-shrink-0 w-56 snap-start cursor-pointer">
+                    <div class="relative rounded-[1.5rem] overflow-hidden aspect-[3/4] bg-sky-50 mb-3">
+                        <img src="https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=400&q=80" alt="" class="card-img w-full h-full object-cover">
+                        <div class="absolute top-3 left-3">
+                            <span class="bg-red-500 text-white text-[9px] font-bold uppercase px-2 py-0.5 rounded-full">−30%</span>
+                        </div>
+                        <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center">
+                            <i data-lucide="heart" stroke-width="1.5" class="w-3.5 h-3.5 text-zinc-600"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-3 left-3 right-3">
+                            <button class="w-full bg-black text-white text-xs font-semibold rounded-full py-2.5">Quick Add</button>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-zinc-900">Chunky Sneakers</h3>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <p class="text-xs text-zinc-400">White / Black</p>
+                        <div class="text-right">
+                            <span class="text-sm font-bold block">$112</span>
+                            <span class="text-xs line-through text-zinc-400">$160</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- BS 4 -->
+                <div class="product-card flex flex-col flex-shrink-0 w-56 snap-start cursor-pointer mt-6">
+                    <div class="relative rounded-[1.5rem] overflow-hidden aspect-[3/4] bg-amber-50 mb-3">
+                        <img src="https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=400&q=80" alt="" class="card-img w-full h-full object-cover">
+                        <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center">
+                            <i data-lucide="heart" stroke-width="1.5" class="w-3.5 h-3.5 text-zinc-600"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-3 left-3 right-3">
+                            <button class="w-full bg-black text-white text-xs font-semibold rounded-full py-2.5">Quick Add</button>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-zinc-900">Silk Midi Skirt</h3>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <p class="text-xs text-zinc-400">Champagne / Rose</p>
+                        <span class="text-sm font-bold">$98</span>
+                    </div>
+                </div>
+                <!-- BS 5 -->
+                <div class="product-card flex flex-col flex-shrink-0 w-56 snap-start cursor-pointer">
+                    <div class="relative rounded-[1.5rem] overflow-hidden aspect-[3/4] bg-zinc-100 mb-3">
+                        <img src="https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?auto=format&fit=crop&w=400&q=80" alt="" class="card-img w-full h-full object-cover">
+                        <button class="wishlist-btn absolute top-3 right-3 w-8 h-8 bg-white/90 rounded-full flex items-center justify-center">
+                            <i data-lucide="heart" stroke-width="1.5" class="w-3.5 h-3.5 text-zinc-600"></i>
+                        </button>
+                        <div class="quick-add absolute bottom-3 left-3 right-3">
+                            <button class="w-full bg-black text-white text-xs font-semibold rounded-full py-2.5">Quick Add</button>
+                        </div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-zinc-900">Classic Trench Coat</h3>
+                    <div class="flex items-center justify-between mt-0.5">
+                        <p class="text-xs text-zinc-400">Camel / Beige</p>
+                        <span class="text-sm font-bold">$229</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ⑥ USP / TRUST BADGES -->
+        <section class="w-full mb-24">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-[1.5rem] border border-zinc-100 p-6 flex flex-col items-center text-center gap-3 shadow-sm">
+                    <div class="w-12 h-12 bg-yellow-50 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="truck" stroke-width="1.5" class="w-6 h-6 text-yellow-600"></i>
+                    </div>
+                    <h4 class="font-semibold text-sm text-zinc-900">Free Shipping</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">On all orders over $80. Fast and tracked delivery.</p>
+                </div>
+                <div class="bg-white rounded-[1.5rem] border border-zinc-100 p-6 flex flex-col items-center text-center gap-3 shadow-sm">
+                    <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="rotate-ccw" stroke-width="1.5" class="w-6 h-6 text-emerald-600"></i>
+                    </div>
+                    <h4 class="font-semibold text-sm text-zinc-900">Easy Returns</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">30-day hassle-free return policy, no questions asked.</p>
+                </div>
+                <div class="bg-white rounded-[1.5rem] border border-zinc-100 p-6 flex flex-col items-center text-center gap-3 shadow-sm">
+                    <div class="w-12 h-12 bg-sky-50 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="shield-check" stroke-width="1.5" class="w-6 h-6 text-sky-600"></i>
+                    </div>
+                    <h4 class="font-semibold text-sm text-zinc-900">Secure Payment</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">SSL encrypted checkout. We never store card data.</p>
+                </div>
+                <div class="bg-white rounded-[1.5rem] border border-zinc-100 p-6 flex flex-col items-center text-center gap-3 shadow-sm">
+                    <div class="w-12 h-12 bg-violet-50 rounded-2xl flex items-center justify-center">
+                        <i data-lucide="headphones" stroke-width="1.5" class="w-6 h-6 text-violet-600"></i>
+                    </div>
+                    <h4 class="font-semibold text-sm text-zinc-900">24/7 Support</h4>
+                    <p class="text-xs text-zinc-400 leading-relaxed">Our style team is always here to help you out.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ⑦ BRAND LOGOS MARQUEE -->
+        <section class="w-full mb-24 overflow-hidden">
+            <p class="text-center text-xs uppercase tracking-[0.3em] text-zinc-400 font-medium mb-8">Trusted by fashion lovers worldwide</p>
+            <div class="relative overflow-hidden">
+                <div class="marquee-track flex gap-16 items-center whitespace-nowrap">
+                    <span class="brand-logo text-2xl font-serif font-bold text-zinc-800 flex-shrink-0">VOGUE</span>
+                    <span class="brand-logo text-xl font-semibold tracking-widest text-zinc-800 flex-shrink-0">ELLE</span>
+                    <span class="brand-logo text-2xl font-serif font-bold text-zinc-800 flex-shrink-0">Harper's BAZAAR</span>
+                    <span class="brand-logo text-xl font-bold tracking-tight text-zinc-800 flex-shrink-0">GQ</span>
+                    <span class="brand-logo text-xl font-semibold tracking-widest text-zinc-800 flex-shrink-0">HYPEBEAST</span>
+                    <span class="brand-logo text-xl font-bold text-zinc-800 flex-shrink-0">REFINERY29</span>
+                    <span class="brand-logo text-xl font-semibold tracking-widest text-zinc-800 flex-shrink-0">W MAGAZINE</span>
+                    <!-- Duplicate for seamless loop -->
+                    <span class="brand-logo text-2xl font-serif font-bold text-zinc-800 flex-shrink-0">VOGUE</span>
+                    <span class="brand-logo text-xl font-semibold tracking-widest text-zinc-800 flex-shrink-0">ELLE</span>
+                    <span class="brand-logo text-2xl font-serif font-bold text-zinc-800 flex-shrink-0">Harper's BAZAAR</span>
+                    <span class="brand-logo text-xl font-bold tracking-tight text-zinc-800 flex-shrink-0">GQ</span>
+                    <span class="brand-logo text-xl font-semibold tracking-widest text-zinc-800 flex-shrink-0">HYPEBEAST</span>
+                    <span class="brand-logo text-xl font-bold text-zinc-800 flex-shrink-0">REFINERY29</span>
+                    <span class="brand-logo text-xl font-semibold tracking-widest text-zinc-800 flex-shrink-0">W MAGAZINE</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ⑧ NEWSLETTER SIGNUP -->
+        <section class="w-full mb-24">
+            <div class="bg-[#111] rounded-[2.5rem] px-8 md:px-16 py-16 flex flex-col md:flex-row items-center justify-between gap-10">
+                <div class="max-w-md">
+                    <p class="text-yellow-400 text-xs uppercase tracking-[0.3em] font-semibold mb-3">Stay in the loop</p>
+                    <h2 class="font-serif text-white text-3xl md:text-4xl font-semibold leading-tight mb-3">Get early access to<br>new drops & sales.</h2>
+                    <p class="text-zinc-400 text-sm leading-relaxed">Join 40,000+ fashion lovers. Unsubscribe anytime.</p>
+                </div>
+                <div class="w-full md:w-auto flex-shrink-0 md:min-w-[380px]">
+                    <div class="flex bg-white/10 rounded-full p-1.5 border border-white/10">
+                        <input type="email" placeholder="your@email.com" class="nl-input flex-grow bg-transparent px-5 py-2.5 text-white placeholder-zinc-500 text-sm border-none outline-none" />
+                        <button class="flex-shrink-0 bg-yellow-400 text-black font-semibold rounded-full px-7 py-2.5 text-sm hover:bg-yellow-300 transition-colors">
+                            Subscribe
+                        </button>
+                    </div>
+                    <p class="text-zinc-600 text-xs mt-3 px-2">No spam, ever. By subscribing you agree to our <a href="#" class="underline hover:text-zinc-400">Privacy Policy</a>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- ECOMMERCE SECTIONS END -->
+        <!-- ============================================================ -->
+
+        <!-- Original Bottom Testimonial & Next Section -->
+        <section class="w-full border-t border-zinc-200 py-16 md:py-24 grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-8 items-start">
+            <div class="flex flex-col max-w-md">
+                <i data-lucide="quote" stroke-width="1.5" class="w-12 h-12 text-zinc-300 mb-6"></i>
+                <p class="text-lg md:text-xl text-zinc-600 leading-relaxed font-medium">
+                    TrendZone's styles are fresh, bold, and exactly what I needed to upgrade my wardrobe. Loved the quality and vibe!
+                </p>
+                <div class="mt-6 flex items-center space-x-4">
+                    <span class="font-serif italic text-3xl text-yellow-600 tracking-tight">Rafi H.</span>
+                    <div class="h-0.5 w-12 bg-yellow-200"></div>
+                </div>
+            </div>
+            <div class="flex flex-col md:pl-16">
+                <div class="flex items-end justify-between border-b border-zinc-200 pb-4 mb-6">
+                    <div class="flex items-baseline space-x-4">
+                        <span class="text-6xl md:text-7xl font-light tracking-tight text-black">01</span>
+                        <span class="text-base text-zinc-500 uppercase tracking-widest font-medium">Lifestyle</span>
+                    </div>
+                    <button class="p-2 hover:bg-zinc-100 rounded-full transition-colors">
+                        <i data-lucide="arrow-right" stroke-width="1.5" class="w-8 h-8 text-black"></i>
+                    </button>
+                </div>
+                <h2 class="text-3xl md:text-4xl font-semibold tracking-tight text-black max-w-sm leading-snug">
+                    Set Up Your Fashion With The Latest Trends
+                </h2>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-[90rem] px-6 md:px-12 py-12 mt-8 border-t border-zinc-100">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-xl font-semibold tracking-tight">YourCompanyName</div>
+            <p class="text-sm text-zinc-400">© 2025 TrendZone. All rights reserved.</p>
+            <div class="flex gap-5">
+                <a href="#" class="text-zinc-400 hover:text-zinc-900 transition-colors"><i data-lucide="instagram" stroke-width="1.5" class="w-5 h-5"></i></a>
+                <a href="#" class="text-zinc-400 hover:text-zinc-900 transition-colors"><i data-lucide="twitter" stroke-width="1.5" class="w-5 h-5"></i></a>
+                <a href="#" class="text-zinc-400 hover:text-zinc-900 transition-colors"><i data-lucide="facebook" stroke-width="1.5" class="w-5 h-5"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Tab filtering
+        const tabs = document.querySelectorAll('.tab-btn');
+        const products = document.querySelectorAll('#product-grid .product-card');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                const filter = tab.dataset.tab;
+                products.forEach(p => {
+                    if (filter === 'all' || p.dataset.category === filter) {
+                        p.style.display = 'flex';
+                    } else {
+                        p.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // Horizontal scroll arrows
+        const scrollEl = document.getElementById('bestseller-scroll');
+        document.getElementById('scroll-left').addEventListener('click', () => {
+            scrollEl.scrollBy({ left: -280, behavior: 'smooth' });
+        });
+        document.getElementById('scroll-right').addEventListener('click', () => {
+            scrollEl.scrollBy({ left: 280, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrendZone — Shop</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --bg: #f8f6f2;
+    --card: #ffffff;
+    --ink: #111111;
+    --muted: #7a7670;
+    --accent: #d4a853;
+    --accent-dark: #b8912f;
+    --border: #e8e4dc;
+    --radius: 1.5rem;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--ink); margin: 0; }
+  .font-serif { font-family: 'Playfair Display', serif; }
+
+  /* PAGES */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* NAV */
+  nav { background: var(--bg); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); background: rgba(248,246,242,0.92); }
+
+  /* BREADCRUMB */
+  .breadcrumb a { color: var(--muted); text-decoration: none; font-size: 0.8rem; }
+  .breadcrumb a:hover { color: var(--ink); }
+  .breadcrumb span { color: var(--muted); margin: 0 6px; font-size: 0.8rem; }
+
+  /* FILTER SIDEBAR */
+  .filter-chip { border: 1.5px solid var(--border); border-radius: 2rem; padding: 6px 14px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; background: var(--card); color: var(--ink); }
+  .filter-chip:hover, .filter-chip.active { border-color: var(--ink); background: var(--ink); color: white; }
+  .color-swatch { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; border: 2.5px solid transparent; transition: all 0.2s; }
+  .color-swatch.active { border-color: var(--ink); transform: scale(1.15); }
+  .range-track { -webkit-appearance: none; appearance: none; width: 100%; height: 3px; background: linear-gradient(to right, var(--ink) 0%, var(--ink) 60%, var(--border) 60%); border-radius: 2px; outline: none; cursor: pointer; }
+  .range-track::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 3px solid white; box-shadow: 0 0 0 1px var(--ink); cursor: pointer; }
+
+  /* PRODUCT CARDS */
+  .prod-card { background: var(--card); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: transform 0.3s cubic-bezier(.25,.46,.45,.94), box-shadow 0.3s; }
+  .prod-card:hover { transform: translateY(-5px); box-shadow: 0 20px 60px rgba(0,0,0,0.09); }
+  .prod-card .card-img { transition: transform 0.55s cubic-bezier(.25,.46,.45,.94); }
+  .prod-card:hover .card-img { transform: scale(1.06); }
+  .prod-card .qa-btn { opacity: 0; transform: translateY(8px); transition: all 0.25s ease; }
+  .prod-card:hover .qa-btn { opacity: 1; transform: translateY(0); }
+
+  /* STARS */
+  .stars { color: var(--accent); font-size: 0.8rem; letter-spacing: 1px; }
+
+  /* SIZE BTN */
+  .size-btn { border: 1.5px solid var(--border); border-radius: 0.75rem; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .size-btn:hover { border-color: var(--ink); }
+  .size-btn.active { background: var(--ink); color: white; border-color: var(--ink); }
+  .size-btn.disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; }
+
+  /* COLOR DOT DETAIL */
+  .cd-swatch { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 2.5px solid transparent; transition: all 0.2s; }
+  .cd-swatch.active { border-color: var(--ink); transform: scale(1.12); }
+
+  /* ACCORDION */
+  .acc-content { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+  .acc-content.open { max-height: 400px; }
+  .acc-btn svg { transition: transform 0.3s; }
+  .acc-btn.open svg { transform: rotate(180deg); }
+
+  /* IMAGE THUMBS */
+  .img-thumb { width: 72px; height: 90px; object-fit: cover; border-radius: 0.75rem; cursor: pointer; border: 2px solid transparent; opacity: 0.65; transition: all 0.2s; }
+  .img-thumb.active { border-color: var(--ink); opacity: 1; }
+
+  /* QTY CONTROL */
+  .qty-btn { width: 36px; height: 36px; border: 1.5px solid var(--border); border-radius: 0.6rem; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; font-weight: 600; }
+  .qty-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+
+  /* CHECKOUT STEPS */
+  .step-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 600; transition: all 0.3s; }
+  .step-dot.done { background: var(--accent); color: white; }
+  .step-dot.current { background: var(--ink); color: white; }
+  .step-dot.pending { background: var(--border); color: var(--muted); }
+  .step-line { flex: 1; height: 2px; background: var(--border); transition: background 0.3s; }
+  .step-line.done { background: var(--accent); }
+
+  /* FORM INPUTS */
+  .fi { width: 100%; border: 1.5px solid var(--border); border-radius: 0.875rem; padding: 13px 16px; font-size: 0.9rem; background: white; font-family: 'DM Sans', sans-serif; outline: none; transition: border-color 0.2s; color: var(--ink); }
+  .fi:focus { border-color: var(--ink); }
+  .fi::placeholder { color: #b0aba4; }
+  label.fl { font-size: 0.78rem; font-weight: 500; color: var(--muted); margin-bottom: 5px; display: block; letter-spacing: 0.03em; text-transform: uppercase; }
+
+  /* DELIVERY OPTION */
+  .del-opt { border: 1.5px solid var(--border); border-radius: var(--radius); padding: 16px 20px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 14px; }
+  .del-opt:hover { border-color: var(--accent); }
+  .del-opt.active { border-color: var(--ink); background: #f5f2ee; }
+  .del-radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+  .del-opt.active .del-radio { border-color: var(--ink); }
+  .del-opt.active .del-radio::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); display: block; }
+
+  /* PAYMENT CARD */
+  .pay-method { border: 1.5px solid var(--border); border-radius: 1rem; padding: 14px 18px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px; }
+  .pay-method.active { border-color: var(--ink); background: #f5f2ee; }
+  .card-visual { background: linear-gradient(135deg, #1a1a1a 0%, #3a3530 100%); border-radius: 1.2rem; padding: 22px 24px; color: white; font-family: 'Playfair Display', serif; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 32px; right: 32px; background: var(--ink); color: white; border-radius: 1rem; padding: 14px 20px; font-size: 0.875rem; font-weight: 500; z-index: 999; transform: translateY(80px); opacity: 0; transition: all 0.35s cubic-bezier(.25,.46,.45,.94); pointer-events: none; display: flex; align-items: center; gap: 10px; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* BADGE */
+  .badge { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 2rem; }
+
+  /* SIDEBAR OVERLAY */
+  .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .cart-overlay.show { opacity: 1; pointer-events: all; }
+  .cart-drawer { position: fixed; right: 0; top: 0; bottom: 0; width: min(420px, 100vw); background: white; z-index: 201; transform: translateX(100%); transition: transform 0.4s cubic-bezier(.25,.46,.45,.94); overflow-y: auto; }
+  .cart-drawer.open { transform: translateX(0); }
+
+  /* SCROLL BAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation: fadeUp 0.5s ease both; }
+  .fade-up-2 { animation: fadeUp 0.5s 0.1s ease both; }
+  .fade-up-3 { animation: fadeUp 0.5s 0.2s ease both; }
+
+  /* FILTER SIDEBAR TOGGLE */
+  @media (max-width: 1024px) {
+    .filter-sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 300px; background: white; z-index: 150; transform: translateX(-100%); transition: transform 0.35s ease; overflow-y: auto; padding: 32px 24px; }
+    .filter-sidebar.open { transform: translateX(0); }
+    .filter-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 149; display: none; }
+    .filter-overlay.show { display: block; }
+  }
+  @media (min-width: 1025px) {
+    .filter-sidebar { display: block !important; }
+    .filter-toggle-btn { display: none !important; }
+  }
+
+  /* STAR INTERACTIVE */
+  .star-r { font-size: 1.2rem; cursor: pointer; color: var(--border); transition: color 0.15s; }
+  .star-r.lit { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="px-6 md:px-12 py-4 flex items-center justify-between max-w-[1440px] mx-auto">
+  <div class="font-serif text-2xl font-bold cursor-pointer" onclick="showPage('home')">TrendZone</div>
+  <div class="hidden md:flex gap-8">
+    <a href="#" onclick="showPage('home')" class="text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors">Home</a>
+    <a href="#" onclick="showPage('collection')" class="text-sm font-medium text-zinc-900 border-b-2 border-zinc-900 pb-0.5">Collection</a>
+    <a href="#" class="text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors">About</a>
+    <a href="#" class="text-sm font-medium text-zinc-500 hover:text-zinc-900 transition-colors">Contact</a>
+  </div>
+  <div class="flex items-center gap-4">
+    <button class="text-zinc-600 hover:text-black transition-colors"><i data-lucide="search" stroke-width="1.5" class="w-5 h-5"></i></button>
+    <button onclick="openCart()" class="relative text-zinc-600 hover:text-black transition-colors">
+      <i data-lucide="shopping-bag" stroke-width="1.5" class="w-5 h-5"></i>
+      <span id="cart-count" class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-amber-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">0</span>
+    </button>
+    <button class="hidden md:block border border-zinc-300 rounded-full px-6 py-2 text-sm font-medium hover:bg-zinc-100 transition-colors">Sign In</button>
+  </div>
+</nav>
+
+<!-- ===================== PAGE: COLLECTION ===================== -->
+<div id="page-collection" class="page active">
+<div class="max-w-[1440px] mx-auto px-6 md:px-12 py-8">
+
+  <!-- Header -->
+  <div class="mb-8 fade-up">
+    <div class="breadcrumb mb-3"><a href="#" onclick="showPage('home')">Home</a><span>/</span><a href="#">Shop</a><span>/</span><span class="text-zinc-900 font-medium text-sm">All Collections</span></div>
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div>
+        <h1 class="font-serif text-4xl md:text-5xl font-bold text-zinc-900">All Collections</h1>
+        <p class="text-zinc-500 text-sm mt-1" id="result-count">Showing 12 products</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="filter-toggle-btn flex items-center gap-2 border border-zinc-300 rounded-full px-5 py-2.5 text-sm font-medium hover:bg-zinc-100 transition-colors" onclick="toggleFilterSidebar()">
+          <i data-lucide="sliders-horizontal" stroke-width="1.5" class="w-4 h-4"></i> Filters
+        </button>
+        <select class="fi py-2.5 pl-4 pr-10 text-sm w-auto rounded-full border-zinc-300" id="sort-select" onchange="applyFilters()">
+          <option value="default">Sort: Featured</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+          <option value="rating">Top Rated</option>
+          <option value="new">Newest First</option>
+        </select>
+        <div class="hidden sm:flex border border-zinc-200 rounded-full overflow-hidden">
+          <button id="grid-btn" onclick="setGridView('grid')" class="px-3 py-2 hover:bg-zinc-100 transition-colors bg-zinc-100">
+            <i data-lucide="grid-2x2" stroke-width="1.5" class="w-4 h-4"></i>
+          </button>
+          <button id="list-btn" onclick="setGridView('list')" class="px-3 py-2 hover:bg-zinc-100 transition-colors">
+            <i data-lucide="list" stroke-width="1.5" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex gap-8">
+    <!-- FILTER SIDEBAR -->
+    <aside class="filter-sidebar w-64 flex-shrink-0 fade-up-2" id="filter-sidebar">
+      <div class="flex items-center justify-between mb-6 lg:hidden">
+        <span class="font-serif text-xl font-bold">Filters</span>
+        <button onclick="toggleFilterSidebar()"><i data-lucide="x" stroke-width="1.5" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Search -->
+      <div class="mb-7">
+        <label class="fl">Search</label>
+        <div class="relative">
+          <input type="text" id="search-input" placeholder="Search products…" class="fi pr-10" oninput="applyFilters()">
+          <i data-lucide="search" stroke-width="1.5" class="w-4 h-4 absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400"></i>
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="mb-7">
+        <div class="acc-btn open flex items-center justify-between cursor-pointer mb-3" onclick="toggleAcc(this)">
+          <span class="text-sm font-semibold">Category</span>
+          <i data-lucide="chevron-down" stroke-width="2" class="w-4 h-4 text-zinc-400"></i>
+        </div>
+        <div class="acc-content open">
+          <div class="flex flex-wrap gap-2" id="cat-filters">
+            <button class="filter-chip active" data-cat="all" onclick="setCat(this)">All</button>
+            <button class="filter-chip" data-cat="women" onclick="setCat(this)">Women</button>
+            <button class="filter-chip" data-cat="men" onclick="setCat(this)">Men</button>
+            <button class="filter-chip" data-cat="accessories" onclick="setCat(this)">Accessories</button>
+            <button class="filter-chip" data-cat="footwear" onclick="setCat(this)">Footwear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Price -->
+      <div class="mb-7">
+        <div class="acc-btn open flex items-center justify-between cursor-pointer mb-3" onclick="toggleAcc(this)">
+          <span class="text-sm font-semibold">Price Range</span>
+          <i data-lucide="chevron-down" stroke-width="2" class="w-4 h-4 text-zinc-400"></i>
+        </div>
+        <div class="acc-content open">
+          <div class="flex justify-between text-xs text-zinc-500 mb-3">
+            <span>$0</span><span id="price-label" class="font-semibold text-zinc-900">Up to $500</span>
+          </div>
+          <input type="range" min="0" max="500" value="500" class="range-track" id="price-range" oninput="updatePrice(this.value); applyFilters()">
+        </div>
+      </div>
+
+      <!-- Color -->
+      <div class="mb-7">
+        <div class="acc-btn open flex items-center justify-between cursor-pointer mb-3" onclick="toggleAcc(this)">
+          <span class="text-sm font-semibold">Color</span>
+          <i data-lucide="chevron-down" stroke-width="2" class="w-4 h-4 text-zinc-400"></i>
+        </div>
+        <div class="acc-content open">
+          <div class="flex flex-wrap gap-2" id="color-filters">
+            <div class="color-swatch active" style="background:#1a1a1a;" data-color="black" onclick="toggleColor(this)" title="Black"></div>
+            <div class="color-swatch" style="background:#d4a853;" data-color="camel" onclick="toggleColor(this)" title="Camel"></div>
+            <div class="color-swatch" style="background:#8a9e8a;" data-color="sage" onclick="toggleColor(this)" title="Sage"></div>
+            <div class="color-swatch" style="background:#c9a89a;" data-color="blush" onclick="toggleColor(this)" title="Blush"></div>
+            <div class="color-swatch" style="background:#4a6fa5;" data-color="navy" onclick="toggleColor(this)" title="Navy"></div>
+            <div class="color-swatch" style="background:#f0ede6;" data-color="ivory" onclick="toggleColor(this)" title="Ivory" style="outline:1px solid #e0ddd6;"></div>
+            <div class="color-swatch" style="background:#8b3a3a;" data-color="rust" onclick="toggleColor(this)" title="Rust"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Size -->
+      <div class="mb-7">
+        <div class="acc-btn open flex items-center justify-between cursor-pointer mb-3" onclick="toggleAcc(this)">
+          <span class="text-sm font-semibold">Size</span>
+          <i data-lucide="chevron-down" stroke-width="2" class="w-4 h-4 text-zinc-400"></i>
+        </div>
+        <div class="acc-content open">
+          <div class="flex flex-wrap gap-2" id="size-filters">
+            <button class="filter-chip" data-size="XS" onclick="toggleSize(this)">XS</button>
+            <button class="filter-chip" data-size="S" onclick="toggleSize(this)">S</button>
+            <button class="filter-chip" data-size="M" onclick="toggleSize(this)">M</button>
+            <button class="filter-chip" data-size="L" onclick="toggleSize(this)">L</button>
+            <button class="filter-chip" data-size="XL" onclick="toggleSize(this)">XL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rating -->
+      <div class="mb-7">
+        <div class="acc-btn open flex items-center justify-between cursor-pointer mb-3" onclick="toggleAcc(this)">
+          <span class="text-sm font-semibold">Min. Rating</span>
+          <i data-lucide="chevron-down" stroke-width="2" class="w-4 h-4 text-zinc-400"></i>
+        </div>
+        <div class="acc-content open">
+          <div class="flex flex-col gap-2" id="rating-filters">
+            <label class="flex items-center gap-2 cursor-pointer text-sm">
+              <input type="radio" name="rating" value="0" checked class="accent-zinc-900" onchange="applyFilters()"> <span class="stars">★★★★★</span> All
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-sm">
+              <input type="radio" name="rating" value="4" class="accent-zinc-900" onchange="applyFilters()"> <span class="stars">★★★★☆</span> 4+
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-sm">
+              <input type="radio" name="rating" value="4.5" class="accent-zinc-900" onchange="applyFilters()"> <span class="stars">★★★★★</span> 4.5+
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="mb-7">
+        <div class="acc-btn open flex items-center justify-between cursor-pointer mb-3" onclick="toggleAcc(this)">
+          <span class="text-sm font-semibold">Style Tags</span>
+          <i data-lucide="chevron-down" stroke-width="2" class="w-4 h-4 text-zinc-400"></i>
+        </div>
+        <div class="acc-content open">
+          <div class="flex flex-wrap gap-2" id="tag-filters">
+            <button class="filter-chip" data-tag="new" onclick="toggleTag(this)">New</button>
+            <button class="filter-chip" data-tag="sale" onclick="toggleTag(this)">On Sale</button>
+            <button class="filter-chip" data-tag="trending" onclick="toggleTag(this)">Trending</button>
+            <button class="filter-chip" data-tag="sustainable" onclick="toggleTag(this)">Sustainable</button>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="resetFilters()" class="w-full border border-zinc-300 rounded-full py-2.5 text-sm font-medium text-zinc-600 hover:bg-zinc-100 transition-colors">
+        Reset All Filters
+      </button>
+    </aside>
+    <div class="filter-overlay" id="filter-overlay" onclick="toggleFilterSidebar()"></div>
+
+    <!-- PRODUCT GRID -->
+    <div class="flex-1">
+      <!-- Active Filters -->
+      <div id="active-filters" class="flex flex-wrap gap-2 mb-5 hidden">
+        <span class="text-xs text-zinc-500 self-center">Active:</span>
+      </div>
+
+      <div id="product-grid" class="grid grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="no-results" class="hidden text-center py-24">
+        <i data-lucide="search-x" stroke-width="1" class="w-16 h-16 text-zinc-300 mx-auto mb-4"></i>
+        <p class="font-serif text-2xl text-zinc-400">No products found</p>
+        <p class="text-zinc-400 text-sm mt-2">Try adjusting your filters</p>
+        <button onclick="resetFilters()" class="mt-6 bg-zinc-900 text-white rounded-full px-8 py-3 text-sm font-medium hover:bg-zinc-700 transition-colors">Clear Filters</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== PAGE: PRODUCT DETAIL ===================== -->
+<div id="page-detail" class="page">
+<div class="max-w-[1440px] mx-auto px-6 md:px-12 py-8">
+  <div class="breadcrumb mb-6 fade-up"><a href="#" onclick="showPage('collection')">Collection</a><span>/</span><span id="detail-breadcrumb" class="text-zinc-900 font-medium text-sm">Product</span></div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 xl:gap-20">
+    <!-- Images -->
+    <div class="fade-up">
+      <div class="relative rounded-[2rem] overflow-hidden aspect-[4/5] bg-zinc-100 mb-4">
+        <img id="detail-main-img" src="" alt="" class="w-full h-full object-cover">
+        <button id="detail-wish" class="absolute top-5 right-5 w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors" onclick="toggleWishDetail()">
+          <i data-lucide="heart" stroke-width="1.5" class="w-5 h-5 text-zinc-600" id="wish-icon-detail"></i>
+        </button>
+        <div id="detail-badge" class="absolute top-5 left-5"></div>
+      </div>
+      <div class="flex gap-3 overflow-x-auto pb-1" id="detail-thumbs"></div>
+    </div>
+
+    <!-- Info -->
+    <div class="fade-up-2 flex flex-col">
+      <div class="flex items-center gap-3 mb-2">
+        <span id="detail-category" class="text-xs uppercase tracking-widest font-semibold text-zinc-400"></span>
+        <span id="detail-tag-badge" class="badge hidden"></span>
+      </div>
+      <h1 id="detail-name" class="font-serif text-3xl md:text-4xl font-bold text-zinc-900 mb-3"></h1>
+      <div class="flex items-center gap-3 mb-4">
+        <span class="stars text-base" id="detail-stars"></span>
+        <span id="detail-reviews" class="text-sm text-zinc-500"></span>
+        <span class="text-xs text-zinc-300">|</span>
+        <span class="text-xs font-medium text-emerald-600" id="detail-stock"></span>
+      </div>
+      <div class="flex items-baseline gap-3 mb-6">
+        <span id="detail-price" class="text-3xl font-bold text-zinc-900"></span>
+        <span id="detail-orig-price" class="text-lg line-through text-zinc-400 hidden"></span>
+        <span id="detail-discount" class="badge bg-red-500 text-white hidden"></span>
+      </div>
+      <p id="detail-desc" class="text-zinc-500 text-sm leading-relaxed mb-7"></p>
+
+      <!-- Color -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-semibold">Color: <span id="selected-color-label" class="font-normal text-zinc-500"></span></span>
+        </div>
+        <div class="flex gap-3" id="detail-colors"></div>
+      </div>
+
+      <!-- Size -->
+      <div class="mb-7">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-sm font-semibold">Size: <span id="selected-size-label" class="font-normal text-zinc-500">Select a size</span></span>
+          <button class="text-xs text-zinc-400 hover:text-zinc-700 underline underline-offset-2">Size Guide</button>
+        </div>
+        <div class="flex flex-wrap gap-2" id="detail-sizes"></div>
+      </div>
+
+      <!-- Qty + Add to Cart -->
+      <div class="flex items-center gap-4 mb-6">
+        <div class="flex items-center gap-3 border border-zinc-200 rounded-[1rem] p-1.5">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <span id="qty-display" class="w-8 text-center font-semibold text-sm">1</span>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+        <button onclick="addToCartFromDetail()" class="flex-1 bg-zinc-900 text-white rounded-[1rem] py-4 text-sm font-semibold hover:bg-zinc-700 transition-colors flex items-center justify-center gap-2">
+          <i data-lucide="shopping-bag" stroke-width="1.5" class="w-4 h-4"></i>
+          Add to Cart
+        </button>
+        <button onclick="buyNowFromDetail()" class="flex-1 bg-amber-500 text-white rounded-[1rem] py-4 text-sm font-semibold hover:bg-amber-400 transition-colors">
+          Buy Now
+        </button>
+      </div>
+
+      <!-- Delivery info teaser -->
+      <div class="bg-zinc-50 rounded-[1.25rem] p-4 flex flex-col gap-3 mb-7 border border-zinc-100">
+        <div class="flex items-center gap-3 text-sm">
+          <i data-lucide="truck" stroke-width="1.5" class="w-4 h-4 text-amber-500 flex-shrink-0"></i>
+          <span class="text-zinc-600">Free delivery on orders over <span class="font-semibold text-zinc-900">$80</span> · Est. 3–5 days</span>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <i data-lucide="rotate-ccw" stroke-width="1.5" class="w-4 h-4 text-amber-500 flex-shrink-0"></i>
+          <span class="text-zinc-600">Free 30-day returns</span>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <i data-lucide="shield-check" stroke-width="1.5" class="w-4 h-4 text-amber-500 flex-shrink-0"></i>
+          <span class="text-zinc-600">2-year quality guarantee</span>
+        </div>
+      </div>
+
+      <!-- Accordion -->
+      <div class="border-t border-zinc-100">
+        <div class="py-4 border-b border-zinc-100">
+          <button class="acc-btn open w-full flex items-center justify-between text-sm font-semibold" onclick="toggleAcc(this)">
+            Product Details <i data-lucide="chevron-down" stroke-width="2" class="w-4 h-4 text-zinc-400"></i>
+          </button>
+          <div class="acc-content open pt-3">
+            <ul id="detail-specs" class="text-sm text-zinc-500 flex flex-col gap-1.5"></ul>
+          </div>
+        </div>
+        <div class="py-4 border-b border-zinc-100">
+          <button class="acc-btn w-full flex items-center justify-between text-sm font-semibold" onclick="toggleAcc(this)">
+            Care Instructions <i data-lucide="chevron-down" stroke-width="2" class="w-4 h-4 text-zinc-400"></i>
+          </button>
+          <div class="acc-content pt-3">
+            <p class="text-sm text-zinc-500">Machine wash cold, gentle cycle. Do not bleach. Tumble dry low. Iron on medium heat if needed. Do not dry clean.</p>
+          </div>
+        </div>
+        <div class="py-4">
+          <button class="acc-btn w-full flex items-center justify-between text-sm font-semibold" onclick="toggleAcc(this)">
+            Customer Reviews <i data-lucide="chevron-down" stroke-width="2" class="w-4 h-4 text-zinc-400"></i>
+          </button>
+          <div class="acc-content pt-3" id="reviews-section"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  <div class="mt-20">
+    <h2 class="font-serif text-3xl font-bold mb-8">You May Also Like</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-5" id="related-grid"></div>
+  </div>
+</div>
+</div>
+
+<!-- ===================== PAGE: CHECKOUT ===================== -->
+<div id="page-checkout" class="page">
+<div class="max-w-[1440px] mx-auto px-6 md:px-12 py-8">
+  <div class="breadcrumb mb-6"><a href="#" onclick="showPage('collection')">Shop</a><span>/</span><span class="text-zinc-900 font-medium text-sm">Checkout</span></div>
+  <h1 class="font-serif text-4xl font-bold mb-10">Checkout</h1>
+
+  <!-- Steps -->
+  <div class="flex items-center gap-0 mb-12 max-w-lg">
+    <div class="flex flex-col items-center gap-1">
+      <div class="step-dot done" id="step1-dot">✓</div>
+      <span class="text-xs font-medium text-zinc-500">Cart</span>
+    </div>
+    <div class="step-line done flex-1 mx-2" id="line1"></div>
+    <div class="flex flex-col items-center gap-1">
+      <div class="step-dot current" id="step2-dot">2</div>
+      <span class="text-xs font-semibold text-zinc-900">Delivery</span>
+    </div>
+    <div class="step-line flex-1 mx-2" id="line2"></div>
+    <div class="flex flex-col items-center gap-1">
+      <div class="step-dot pending" id="step3-dot">3</div>
+      <span class="text-xs font-medium text-zinc-400">Payment</span>
+    </div>
+    <div class="step-line flex-1 mx-2" id="line3"></div>
+    <div class="flex flex-col items-center gap-1">
+      <div class="step-dot pending" id="step4-dot">4</div>
+      <span class="text-xs font-medium text-zinc-400">Confirm</span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-12">
+    <!-- FORMS -->
+    <div>
+      <!-- STEP: DELIVERY -->
+      <div id="checkout-step-delivery">
+        <!-- Contact -->
+        <div class="mb-8">
+          <h2 class="font-serif text-2xl font-bold mb-6">Contact Information</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label class="fl">First Name</label><input class="fi" id="fname" placeholder="Jane" type="text"></div>
+            <div><label class="fl">Last Name</label><input class="fi" id="lname" placeholder="Doe" type="text"></div>
+            <div class="sm:col-span-2"><label class="fl">Email Address</label><input class="fi" id="email" placeholder="jane@email.com" type="email"></div>
+            <div class="sm:col-span-2"><label class="fl">Phone Number</label><input class="fi" id="phone" placeholder="+1 (555) 000-0000" type="tel"></div>
+          </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="mb-8">
+          <h2 class="font-serif text-2xl font-bold mb-6">Shipping Address</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2"><label class="fl">Street Address</label><input class="fi" id="address" placeholder="123 Fashion Lane" type="text"></div>
+            <div><label class="fl">City</label><input class="fi" id="city" placeholder="New York" type="text"></div>
+            <div><label class="fl">State / Province</label><input class="fi" id="state" placeholder="NY" type="text"></div>
+            <div><label class="fl">ZIP / Postal Code</label><input class="fi" id="zip" placeholder="10001" type="text"></div>
+            <div>
+              <label class="fl">Country</label>
+              <select class="fi" id="country">
+                <option>United States</option>
+                <option>Canada</option>
+                <option>United Kingdom</option>
+                <option>France</option>
+                <option>Germany</option>
+                <option>Australia</option>
+                <option>Japan</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2"><label class="fl">Apartment, Suite, etc. (optional)</label><input class="fi" id="apt" placeholder="Apt 4B" type="text"></div>
+          </div>
+        </div>
+
+        <!-- Delivery Method -->
+        <div class="mb-10">
+          <h2 class="font-serif text-2xl font-bold mb-6">Delivery Method</h2>
+          <div class="flex flex-col gap-3" id="delivery-options">
+            <div class="del-opt active" onclick="selectDelivery(this, 'standard', 0)" data-price="0" data-method="Standard Shipping">
+              <div class="del-radio"></div>
+              <div class="flex-1">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <p class="font-semibold text-sm">Standard Shipping</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">Delivered in 5–7 business days</p>
+                  </div>
+                  <span class="text-sm font-bold text-emerald-600">Free</span>
+                </div>
+              </div>
+            </div>
+            <div class="del-opt" onclick="selectDelivery(this, 'express', 12)" data-price="12" data-method="Express Shipping">
+              <div class="del-radio"></div>
+              <div class="flex-1">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <p class="font-semibold text-sm">Express Shipping</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">Delivered in 2–3 business days</p>
+                  </div>
+                  <span class="text-sm font-bold">$12.00</span>
+                </div>
+              </div>
+            </div>
+            <div class="del-opt" onclick="selectDelivery(this, 'overnight', 24)" data-price="24" data-method="Overnight Delivery">
+              <div class="del-radio"></div>
+              <div class="flex-1">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <p class="font-semibold text-sm">Overnight Delivery</p>
+                      <span class="badge bg-amber-100 text-amber-700">Fastest</span>
+                    </div>
+                    <p class="text-xs text-zinc-400 mt-0.5">Next business day by 12:00 PM</p>
+                  </div>
+                  <span class="text-sm font-bold">$24.00</span>
+                </div>
+              </div>
+            </div>
+            <div class="del-opt" onclick="selectDelivery(this, 'pickup', 0)" data-price="0" data-method="Store Pickup">
+              <div class="del-radio"></div>
+              <div class="flex-1">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <p class="font-semibold text-sm">Store Pickup</p>
+                    <p class="text-xs text-zinc-400 mt-0.5">Pick up at 456 Style Ave, New York · Ready in 2h</p>
+                  </div>
+                  <span class="text-sm font-bold text-emerald-600">Free</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="goToPayment()" class="w-full bg-zinc-900 text-white rounded-[1rem] py-4 text-sm font-semibold hover:bg-zinc-700 transition-colors flex items-center justify-center gap-2">
+          Continue to Payment <i data-lucide="arrow-right" stroke-width="2" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- STEP: PAYMENT -->
+      <div id="checkout-step-payment" class="hidden">
+        <button onclick="backToDelivery()" class="flex items-center gap-2 text-sm text-zinc-500 hover:text-zinc-900 mb-8 transition-colors">
+          <i data-lucide="arrow-left" stroke-width="2" class="w-4 h-4"></i> Back to Delivery
+        </button>
+
+        <!-- Delivery Summary -->
+        <div class="bg-zinc-50 border border-zinc-100 rounded-[1.25rem] p-5 mb-8 flex items-center gap-4">
+          <i data-lucide="truck" stroke-width="1.5" class="w-5 h-5 text-amber-500 flex-shrink-0"></i>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs text-zinc-400 uppercase tracking-wide font-medium">Delivering to</p>
+            <p class="text-sm font-semibold text-zinc-900 truncate" id="pay-address-display"></p>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-zinc-400 uppercase tracking-wide font-medium" id="pay-method-display"></p>
+          </div>
+        </div>
+
+        <h2 class="font-serif text-2xl font-bold mb-6">Payment</h2>
+
+        <!-- Payment methods -->
+        <div class="flex flex-wrap gap-3 mb-6" id="pay-methods">
+          <div class="pay-method active" onclick="selectPayMethod(this, 'card')">
+            <i data-lucide="credit-card" stroke-width="1.5" class="w-5 h-5"></i>
+            <span class="text-sm font-medium">Credit Card</span>
+          </div>
+          <div class="pay-method" onclick="selectPayMethod(this, 'paypal')">
+            <span class="text-sm font-bold text-blue-600">Pay</span><span class="text-sm font-bold text-blue-800">Pal</span>
+          </div>
+          <div class="pay-method" onclick="selectPayMethod(this, 'apple')">
+            <i data-lucide="smartphone" stroke-width="1.5" class="w-4 h-4"></i>
+            <span class="text-sm font-medium">Apple Pay</span>
+          </div>
+          <div class="pay-method" onclick="selectPayMethod(this, 'klarna')">
+            <span class="text-sm font-bold text-pink-600">Klarna</span>
+          </div>
+        </div>
+
+        <!-- Card Form -->
+        <div id="card-form">
+          <!-- Visual Card -->
+          <div class="card-visual mb-6 select-none">
+            <div class="flex justify-between items-start mb-8">
+              <div class="flex flex-col">
+                <span class="text-white/50 text-xs uppercase tracking-widest mb-1">Card Number</span>
+                <span id="card-num-display" class="text-white text-lg font-serif tracking-[0.15em]">•••• •••• •••• ••••</span>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-amber-500/80 flex items-center justify-center">
+                <i data-lucide="credit-card" stroke-width="1.5" class="w-5 h-5 text-white"></i>
+              </div>
+            </div>
+            <div class="flex justify-between items-end">
+              <div>
+                <span class="text-white/50 text-xs uppercase tracking-widest block mb-0.5">Cardholder</span>
+                <span id="card-name-display" class="text-white text-sm font-serif">YOUR NAME</span>
+              </div>
+              <div>
+                <span class="text-white/50 text-xs uppercase tracking-widest block mb-0.5">Expires</span>
+                <span id="card-exp-display" class="text-white text-sm font-serif">MM / YY</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+            <div class="sm:col-span-2">
+              <label class="fl">Card Number</label>
+              <input class="fi" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCard(this)" type="text">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="fl">Cardholder Name</label>
+              <input class="fi" id="card-name" placeholder="Jane Doe" type="text" oninput="document.getElementById('card-name-display').textContent = this.value.toUpperCase() || 'YOUR NAME'">
+            </div>
+            <div>
+              <label class="fl">Expiry Date</label>
+              <input class="fi" id="card-exp" placeholder="MM / YY" maxlength="7" oninput="formatExp(this)" type="text">
+            </div>
+            <div>
+              <label class="fl">CVV</label>
+              <input class="fi" id="card-cvv" placeholder="•••" maxlength="4" type="password">
+            </div>
+          </div>
+
+          <label class="flex items-start gap-3 cursor-pointer mb-8">
+            <input type="checkbox" id="save-card" class="mt-0.5 accent-zinc-900 w-4 h-4 flex-shrink-0">
+            <span class="text-sm text-zinc-600">Save this card for future purchases. Your payment info is encrypted and stored securely.</span>
+          </label>
+        </div>
+
+        <!-- Non-card placeholder -->
+        <div id="alt-pay-form" class="hidden bg-zinc-50 rounded-[1.25rem] p-8 text-center mb-8 border border-zinc-100">
+          <p class="text-zinc-500 text-sm" id="alt-pay-msg"></p>
+        </div>
+
+        <!-- Promo Code -->
+        <div class="mb-8">
+          <h3 class="text-sm font-semibold mb-3">Promo Code</h3>
+          <div class="flex gap-3">
+            <input type="text" class="fi flex-1" id="promo-input" placeholder="Enter promo code">
+            <button onclick="applyPromo()" class="flex-shrink-0 bg-zinc-900 text-white rounded-[0.875rem] px-6 py-3 text-sm font-semibold hover:bg-zinc-700 transition-colors">Apply</button>
+          </div>
+          <p id="promo-msg" class="text-xs mt-2 hidden"></p>
+        </div>
+
+        <button onclick="placeOrder()" class="w-full bg-amber-500 text-white rounded-[1rem] py-4 text-sm font-semibold hover:bg-amber-400 transition-colors flex items-center justify-center gap-2">
+          <i data-lucide="lock" stroke-width="2" class="w-4 h-4"></i>
+          Place Order Securely
+        </button>
+        <p class="text-center text-xs text-zinc-400 mt-3 flex items-center justify-center gap-1">
+          <i data-lucide="shield-check" stroke-width="1.5" class="w-3.5 h-3.5"></i>
+          256-bit SSL encryption · PCI DSS compliant
+        </p>
+      </div>
+
+      <!-- STEP: CONFIRMATION -->
+      <div id="checkout-step-confirm" class="hidden text-center py-16">
+        <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
+          <i data-lucide="check" stroke-width="2.5" class="w-10 h-10 text-emerald-600"></i>
+        </div>
+        <h2 class="font-serif text-3xl font-bold mb-3">Order Placed! 🎉</h2>
+        <p class="text-zinc-500 mb-2">Thank you for your order. A confirmation email has been sent to</p>
+        <p class="font-semibold text-zinc-900 mb-8" id="confirm-email"></p>
+        <div class="bg-zinc-50 rounded-[1.5rem] p-6 text-left max-w-md mx-auto mb-8 border border-zinc-100">
+          <div class="flex justify-between text-sm mb-3">
+            <span class="text-zinc-500">Order number</span>
+            <span class="font-semibold" id="confirm-order-num"></span>
+          </div>
+          <div class="flex justify-between text-sm mb-3">
+            <span class="text-zinc-500">Delivery method</span>
+            <span class="font-semibold" id="confirm-delivery"></span>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span class="text-zinc-500">Estimated arrival</span>
+            <span class="font-semibold" id="confirm-eta"></span>
+          </div>
+        </div>
+        <button onclick="showPage('collection')" class="bg-zinc-900 text-white rounded-full px-10 py-4 text-sm font-semibold hover:bg-zinc-700 transition-colors">Continue Shopping</button>
+      </div>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="fade-up-3">
+      <div class="bg-white rounded-[2rem] border border-zinc-100 p-6 sticky top-24">
+        <h2 class="font-serif text-xl font-bold mb-5">Order Summary</h2>
+        <div id="summary-items" class="flex flex-col gap-4 mb-5 max-h-64 overflow-y-auto pr-1"></div>
+        <div class="border-t border-zinc-100 pt-4 flex flex-col gap-2.5">
+          <div class="flex justify-between text-sm text-zinc-500">
+            <span>Subtotal</span><span id="summary-subtotal" class="font-medium text-zinc-900">$0.00</span>
+          </div>
+          <div class="flex justify-between text-sm text-zinc-500">
+            <span>Shipping</span><span id="summary-shipping" class="font-medium text-zinc-900">Free</span>
+          </div>
+          <div class="flex justify-between text-sm text-zinc-500" id="summary-discount-row" style="display:none!important">
+            <span>Discount</span><span id="summary-discount" class="font-medium text-emerald-600">−$0.00</span>
+          </div>
+          <div class="flex justify-between text-sm text-zinc-500">
+            <span>Tax (8%)</span><span id="summary-tax" class="font-medium text-zinc-900">$0.00</span>
+          </div>
+          <div class="flex justify-between font-bold text-lg border-t border-zinc-100 pt-3 mt-1">
+            <span>Total</span><span id="summary-total">$0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="p-6 border-b border-zinc-100 flex items-center justify-between">
+    <h2 class="font-serif text-xl font-bold">Your Cart <span id="cart-item-count" class="text-sm font-normal text-zinc-400 font-sans"></span></h2>
+    <button onclick="closeCart()"><i data-lucide="x" stroke-width="1.5" class="w-5 h-5"></i></button>
+  </div>
+  <div id="cart-items-list" class="p-6 flex-1 overflow-y-auto flex flex-col gap-4"></div>
+  <div class="p-6 border-t border-zinc-100">
+    <div class="flex justify-between font-bold text-lg mb-4">
+      <span>Total</span><span id="cart-total">$0.00</span>
+    </div>
+    <button onclick="closeCart(); showPage('checkout'); renderCheckoutSummary();" class="w-full bg-zinc-900 text-white rounded-[1rem] py-4 text-sm font-semibold hover:bg-zinc-700 transition-colors">Proceed to Checkout</button>
+    <button onclick="closeCart()" class="w-full mt-2 border border-zinc-200 rounded-[1rem] py-3 text-sm font-medium text-zinc-600 hover:bg-zinc-50 transition-colors">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <i data-lucide="check-circle" stroke-width="1.5" class="w-4 h-4 text-emerald-400"></i>
+  <span id="toast-msg">Added to cart!</span>
+</div>
+
+<script>
+lucide.createIcons();
+
+// ============================
+// DATA
+// ============================
+const PRODUCTS = [
+  { id:1, name:"Linen Wrap Dress", price:89, category:"women", colors:["ivory","rust","camel"], sizes:["XS","S","M","L"], rating:4.8, reviews:42, img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=80"], tag:"new", desc:"A timeless wrap silhouette crafted in breathable linen. Adjustable tie waist, flutter sleeves, and a midi length that transitions effortlessly from beach to dinner.", specs:["Material: 100% French Linen","Fit: Relaxed","Length: Midi (below knee)","Model wears size S","Made in Portugal"], isNew:true },
+  { id:2, name:"Relaxed Linen Jacket", price:145, category:"men", colors:["sage","navy","black"], sizes:["S","M","L","XL"], rating:4.5, reviews:28, img:"https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=800&q=80"], tag:"", desc:"A modern take on the classic blazer — unstructured for maximum comfort, tailored enough for any occasion. Pairs with chinos or denim.", specs:["Material: 55% Linen, 45% Cotton","Fit: Relaxed / Unstructured","Two side pockets, one breast pocket","Model wears size M","Made in Italy"], isNew:false },
+  { id:3, name:"Structured Leather Tote", price:119, origPrice:149, category:"accessories", colors:["camel","black"], sizes:[], rating:4.9, reviews:67, img:"https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80"], tag:"sale", desc:"Handcrafted from full-grain Italian leather. A spacious interior with magnetic closure and an interior zip pocket.", specs:["Full-grain Italian leather","Dimensions: 38 × 28 × 14 cm","Interior zip pocket + 2 slip pockets","Magnetic snap closure","Adjustable shoulder strap included"], isNew:false },
+  { id:4, name:"Oversized Blazer", price:175, category:"women", colors:["ivory","black","blush"], sizes:["XS","S","M","L","XL"], rating:4.9, reviews:89, img:"https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=800&q=80"], tag:"trending", desc:"A statement piece that elevates any look. Oversized lapels, padded shoulders, and a cinched-waist option for versatility.", specs:["Material: 70% Wool, 30% Polyester","Oversized fit — size down for tailored look","Two welt pockets","Single button closure","Dry clean recommended"], isNew:false },
+  { id:5, name:"Chunky Sneakers", price:112, origPrice:160, category:"footwear", colors:["ivory","black"], sizes:["S","M","L","XL"], rating:4.6, reviews:54, img:"https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80"], tag:"sale", desc:"Retro-inspired chunky sole sneakers with premium leather upper. Vulcanized rubber sole for durability.", specs:["Upper: Genuine leather","Sole: Vulcanized rubber chunky platform","Cushioned insole","Lace-up closure","Runs true to size"], isNew:false },
+  { id:6, name:"Silk Midi Skirt", price:98, category:"women", colors:["blush","ivory","rust"], sizes:["XS","S","M","L"], rating:4.7, reviews:36, img:"https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=800&q=80"], tag:"new", desc:"Fluid silk-satin midi skirt with a bias cut that moves beautifully. Elasticated waistband for comfort.", specs:["Material: 100% Silk Satin","Bias cut for fluid drape","Elasticated waist","Length: Midi","Hand wash cold"], isNew:true },
+  { id:7, name:"Classic Trench Coat", price:229, category:"women", colors:["camel","ivory","black"], sizes:["XS","S","M","L","XL"], rating:4.8, reviews:91, img:"https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?auto=format&fit=crop&w=800&q=80"], tag:"trending", desc:"The definitive outerwear piece. Water-resistant cotton gabardine, storm flap, and adjustable belt.", specs:["Material: 100% Cotton Gabardine","Water-resistant finish","Double-breasted button closure","Detachable belt","Unisex fit, see size guide"], isNew:false },
+  { id:8, name:"Leather Crossbody", price:135, category:"accessories", colors:["black","camel","rust"], sizes:[], rating:4.7, reviews:43, img:"https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80"], tag:"", desc:"Compact yet roomy crossbody in pebbled leather. Gold-tone hardware, back slip pocket.", specs:["Pebbled genuine leather","Gold-tone hardware","Interior: 1 zip + 2 slip pockets","Adjustable strap (50–120 cm)","Dimensions: 22 × 16 × 6 cm"], isNew:false },
+  { id:9, name:"Cropped Knit Top", price:58, category:"women", colors:["sage","ivory","blush"], sizes:["XS","S","M","L"], rating:4.5, reviews:29, img:"https://images.unsplash.com/photo-1594938298603-c8148c4b4ac3?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1594938298603-c8148c4b4ac3?auto=format&fit=crop&w=800&q=80"], tag:"new", desc:"Soft ribbed knit crop top with a square neckline. Perfect layering piece or standalone statement.", specs:["Material: 60% Cotton, 40% Modal","Ribbed texture","Cropped fit — hits at natural waist","Square neckline","Machine wash cold"], isNew:true },
+  { id:10, name:"Cargo Wide Trousers", price:115, category:"men", colors:["sage","black","camel"], sizes:["S","M","L","XL"], rating:4.4, reviews:18, img:"https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=800&q=80"], tag:"new", desc:"Modern cargo trousers with a relaxed wide-leg cut. Multiple pockets, drawstring waist.", specs:["Material: 100% Cotton twill","Wide-leg, relaxed fit","6-pocket utility design","Drawstring + button waist","Machine wash"], isNew:true },
+  { id:11, name:"Platform Loafers", price:168, category:"footwear", colors:["black","ivory","camel"], sizes:["XS","S","M","L","XL"], rating:4.8, reviews:55, img:"https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=800&q=80","https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80"], tag:"trending", desc:"A modern take on the classic loafer with a bold platform sole. Leather upper, memory foam insole.", specs:["Upper: Genuine leather","Platform height: 4 cm","Memory foam insole","Slip-on style with side gusset","Sizes run true"], isNew:false },
+  { id:12, name:"Statement Sunglasses", price:79, category:"accessories", colors:["black","camel"], sizes:[], rating:4.6, reviews:33, img:"https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=800&q=80", imgs:["https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=800&q=80"], tag:"", desc:"Oversized square frames with UV400 polarized lenses. Lightweight acetate — all-day comfort.", specs:["Frame: Lightweight acetate","Lens: UV400 polarized","Frame width: 140 mm","Includes hard case & cloth","100% UV protection"], isNew:false },
+];
+
+const COLOR_MAP = { ivory:"#f0ede6", rust:"#8b3a3a", camel:"#d4a853", black:"#1a1a1a", sage:"#8a9e8a", navy:"#4a6fa5", blush:"#c9a89a" };
+
+// ============================
+// STATE
+// ============================
+let cart = [];
+let wishlist = new Set();
+let currentProduct = null;
+let selectedSize = null;
+let selectedColor = null;
+let qty = 1;
+let activeCategory = "all";
+let activeSizes = new Set();
+let activeColors = new Set();
+let activeTags = new Set();
+let maxPrice = 500;
+let deliveryPrice = 0;
+let deliveryMethod = "Standard Shipping";
+let deliveryETA = "5–7 business days";
+let promoDiscount = 0;
+let currentPayMethod = 'card';
+let currentStep = 'delivery';
+
+// ============================
+// PAGE NAV
+// ============================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + (name === 'home' ? 'collection' : name)).classList.add('active');
+  window.scrollTo(0, 0);
+  lucide.createIcons();
+}
+
+// ============================
+// TOAST
+// ============================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  lucide.createIcons();
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ============================
+// RENDER COLLECTION
+// ============================
+function renderProducts(products) {
+  const grid = document.getElementById('product-grid');
+  const noRes = document.getElementById('no-results');
+  const isList = grid.classList.contains('list-view');
+  document.getElementById('result-count').textContent = `Showing ${products.length} product${products.length !== 1 ? 's' : ''}`;
+
+  if (products.length === 0) {
+    grid.innerHTML = ''; noRes.classList.remove('hidden'); return;
+  }
+  noRes.classList.add('hidden');
+
+  grid.innerHTML = products.map((p, i) => {
+    const discount = p.origPrice ? Math.round((1 - p.price / p.origPrice) * 100) : 0;
+    const stars = '★'.repeat(Math.floor(p.rating)) + (p.rating % 1 >= 0.5 ? '★' : '');
+    const isWished = wishlist.has(p.id);
+    return `
+    <div class="prod-card fade-up" style="animation-delay:${i * 0.05}s" onclick="openProduct(${p.id})">
+      <div class="relative overflow-hidden aspect-[3/4]">
+        <img src="${p.img}" alt="${p.name}" class="card-img w-full h-full object-cover">
+        ${p.tag === 'new' ? `<span class="absolute top-4 left-4 badge bg-amber-400 text-black">New</span>` : p.tag === 'sale' ? `<span class="absolute top-4 left-4 badge bg-red-500 text-white">−${discount}%</span>` : p.tag === 'trending' ? `<span class="absolute top-4 left-4 badge bg-zinc-900 text-white">Trending</span>` : ''}
+        ${p.tag === 'sustainable' ? `<span class="absolute top-4 left-4 badge bg-emerald-600 text-white">Eco</span>` : ''}
+        <button class="absolute top-4 right-4 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-sm hover:bg-white transition-colors" onclick="event.stopPropagation(); toggleWish(${p.id}, this)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="${isWished ? '#ef4444' : 'none'}" stroke="${isWished ? '#ef4444' : '#71717a'}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </button>
+        <div class="qa-btn absolute bottom-4 left-4 right-4">
+          <button class="w-full bg-zinc-900 text-white text-xs font-semibold rounded-full py-3 hover:bg-zinc-700 transition-colors" onclick="event.stopPropagation(); quickAdd(${p.id})">Quick Add</button>
+        </div>
+      </div>
+      <div class="p-4">
+        <p class="text-xs text-zinc-400 uppercase tracking-wide mb-1">${p.category}</p>
+        <h3 class="font-serif text-base font-bold text-zinc-900 mb-1 leading-tight">${p.name}</h3>
+        <div class="flex items-center justify-between">
+          <div class="flex items-baseline gap-2">
+            <span class="font-bold text-zinc-900">$${p.price}</span>
+            ${p.origPrice ? `<span class="text-xs line-through text-zinc-400">$${p.origPrice}</span>` : ''}
+          </div>
+          <span class="text-amber-500 text-xs font-medium">${'★'.repeat(Math.floor(p.rating))} <span class="text-zinc-400 font-normal">(${p.reviews})</span></span>
+        </div>
+        <div class="flex gap-1.5 mt-3">
+          ${p.colors.slice(0,4).map(c => `<div style="background:${COLOR_MAP[c] || '#ccc'}" class="w-4 h-4 rounded-full border border-zinc-200" title="${c}"></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+// ============================
+// FILTERS
+// ============================
+function applyFilters() {
+  let results = [...PRODUCTS];
+  const search = document.getElementById('search-input').value.toLowerCase();
+  const minRating = parseFloat(document.querySelector('input[name="rating"]:checked').value);
+  const sort = document.getElementById('sort-select').value;
+
+  if (search) results = results.filter(p => p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search));
+  if (activeCategory !== 'all') results = results.filter(p => p.category === activeCategory);
+  results = results.filter(p => p.price <= maxPrice);
+  results = results.filter(p => p.rating >= minRating);
+  if (activeSizes.size > 0) results = results.filter(p => p.sizes.some(s => activeSizes.has(s)));
+  if (activeColors.size > 0) results = results.filter(p => p.colors.some(c => activeColors.has(c)));
+  if (activeTags.size > 0) results = results.filter(p => activeTags.has(p.tag) || (activeTags.has('sale') && p.origPrice));
+
+  if (sort === 'price-asc') results.sort((a, b) => a.price - b.price);
+  else if (sort === 'price-desc') results.sort((a, b) => b.price - a.price);
+  else if (sort === 'rating') results.sort((a, b) => b.rating - a.rating);
+  else if (sort === 'new') results.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+
+  renderProducts(results);
+  renderActiveFilters();
+}
+
+function setCat(el) {
+  document.querySelectorAll('#cat-filters .filter-chip').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  activeCategory = el.dataset.cat;
+  applyFilters();
+}
+function toggleSize(el) { el.classList.toggle('active'); if (activeSizes.has(el.dataset.size)) activeSizes.delete(el.dataset.size); else activeSizes.add(el.dataset.size); applyFilters(); }
+function toggleColor(el) { el.classList.toggle('active'); if (activeColors.has(el.dataset.color)) activeColors.delete(el.dataset.color); else activeColors.add(el.dataset.color); applyFilters(); }
+function toggleTag(el) { el.classList.toggle('active'); if (activeTags.has(el.dataset.tag)) activeTags.delete(el.dataset.tag); else activeTags.add(el.dataset.tag); applyFilters(); }
+function updatePrice(v) { document.getElementById('price-label').textContent = v >= 500 ? 'Any price' : `Up to $${v}`; maxPrice = parseInt(v); }
+function resetFilters() {
+  document.getElementById('search-input').value = '';
+  document.querySelectorAll('#cat-filters .filter-chip').forEach(b => { b.classList.remove('active'); if (b.dataset.cat === 'all') b.classList.add('active'); });
+  document.querySelectorAll('#size-filters .filter-chip').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#color-filters .color-swatch').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#tag-filters .filter-chip').forEach(b => b.classList.remove('active'));
+  document.querySelector('input[name="rating"][value="0"]').checked = true;
+  document.getElementById('price-range').value = 500;
+  document.getElementById('price-label').textContent = 'Any price';
+  activeCategory = 'all'; activeSizes.clear(); activeColors.clear(); activeTags.clear(); maxPrice = 500;
+  applyFilters();
+}
+function renderActiveFilters() {
+  const af = document.getElementById('active-filters');
+  const filters = [];
+  if (activeCategory !== 'all') filters.push(activeCategory);
+  activeSizes.forEach(s => filters.push('Size: '+s));
+  activeColors.forEach(c => filters.push(c));
+  activeTags.forEach(t => filters.push(t));
+  if (maxPrice < 500) filters.push('Max $'+maxPrice);
+  if (filters.length === 0) { af.classList.add('hidden'); return; }
+  af.classList.remove('hidden');
+  af.innerHTML = `<span class="text-xs text-zinc-500 self-center">Active:</span>` + filters.map(f => `<span class="filter-chip active text-xs py-1">${f}</span>`).join('');
+}
+function toggleAcc(btn) {
+  btn.classList.toggle('open');
+  const content = btn.nextElementSibling;
+  content.classList.toggle('open');
+}
+function toggleFilterSidebar() {
+  const sb = document.getElementById('filter-sidebar');
+  const ov = document.getElementById('filter-overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+}
+function setGridView(type) {
+  const grid = document.getElementById('product-grid');
+  if (type === 'list') {
+    grid.className = 'flex flex-col gap-5 list-view';
+    document.getElementById('grid-btn').classList.remove('bg-zinc-100');
+    document.getElementById('list-btn').classList.add('bg-zinc-100');
+  } else {
+    grid.className = 'grid grid-cols-2 lg:grid-cols-3 gap-5';
+    document.getElementById('list-btn').classList.remove('bg-zinc-100');
+    document.getElementById('grid-btn').classList.add('bg-zinc-100');
+  }
+  applyFilters();
+}
+
+// ============================
+// WISHLIST
+// ============================
+function toggleWish(id, btn) {
+  if (wishlist.has(id)) { wishlist.delete(id); btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#71717a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`; showToast('Removed from wishlist'); }
+  else { wishlist.add(id); btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`; showToast('Added to wishlist ♥'); }
+}
+
+// ============================
+// PRODUCT DETAIL
+// ============================
+function openProduct(id) {
+  currentProduct = PRODUCTS.find(p => p.id === id);
+  selectedSize = null; selectedColor = currentProduct.colors[0]; qty = 1;
+  const p = currentProduct;
+  document.getElementById('detail-breadcrumb').textContent = p.name;
+  document.getElementById('detail-name').textContent = p.name;
+  document.getElementById('detail-category').textContent = p.category;
+  document.getElementById('detail-price').textContent = `$${p.price}`;
+  document.getElementById('detail-desc').textContent = p.desc;
+  document.getElementById('detail-stock').textContent = '✓ In Stock';
+  document.getElementById('qty-display').textContent = '1';
+  const stars = '★'.repeat(Math.floor(p.rating)) + (p.rating % 1 >= 0.5 ? '★' : '☆');
+  document.getElementById('detail-stars').textContent = stars;
+  document.getElementById('detail-reviews').textContent = `${p.reviews} reviews`;
+
+  const origEl = document.getElementById('detail-orig-price');
+  const discEl = document.getElementById('detail-discount');
+  if (p.origPrice) { origEl.textContent = `$${p.origPrice}`; origEl.classList.remove('hidden'); const d = Math.round((1-p.price/p.origPrice)*100); discEl.textContent = `−${d}%`; discEl.classList.remove('hidden'); }
+  else { origEl.classList.add('hidden'); discEl.classList.add('hidden'); }
+
+  const tagEl = document.getElementById('detail-tag-badge');
+  if (p.tag) { tagEl.textContent = p.tag; tagEl.classList.remove('hidden'); tagEl.className = `badge ${p.tag === 'new' ? 'bg-amber-100 text-amber-700' : p.tag === 'sale' ? 'bg-red-100 text-red-600' : 'bg-zinc-100 text-zinc-700'}`; }
+  else tagEl.classList.add('hidden');
+
+  document.getElementById('detail-main-img').src = p.imgs[0];
+  const thumbsEl = document.getElementById('detail-thumbs');
+  thumbsEl.innerHTML = p.imgs.map((img,i) => `<img src="${img}" class="img-thumb ${i===0?'active':''}" onclick="switchImg(this,'${img}')">`).join('');
+
+  const colorsEl = document.getElementById('detail-colors');
+  colorsEl.innerHTML = p.colors.map((c,i) => `<div class="cd-swatch ${i===0?'active':''}" style="background:${COLOR_MAP[c]||'#ccc'}" title="${c}" onclick="selectDetailColor(this,'${c}')"></div>`).join('');
+  document.getElementById('selected-color-label').textContent = p.colors[0];
+
+  const sizesEl = document.getElementById('detail-sizes');
+  if (p.sizes.length > 0) {
+    sizesEl.innerHTML = p.sizes.map(s => `<button class="size-btn" onclick="selectDetailSize(this,'${s}')">${s}</button>`).join('');
+  } else {
+    sizesEl.innerHTML = '<span class="text-sm text-zinc-400">One size</span>';
+    selectedSize = 'One Size';
+  }
+
+  const specsEl = document.getElementById('detail-specs');
+  specsEl.innerHTML = p.specs.map(s => `<li class="flex items-start gap-2"><span class="text-zinc-300">·</span>${s}</li>`).join('');
+
+  document.getElementById('reviews-section').innerHTML = `
+    <div class="flex items-center gap-4 mb-4">
+      <span class="text-4xl font-bold text-zinc-900">${p.rating}</span>
+      <div>
+        <div class="stars text-xl">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5-Math.floor(p.rating))}</div>
+        <p class="text-xs text-zinc-400 mt-0.5">Based on ${p.reviews} reviews</p>
+      </div>
+    </div>
+    ${[{name:'Sofia M.',stars:5,text:'Absolutely love this piece! The quality is exceptional and it fits perfectly. Will definitely order again.',date:'2 days ago'},{name:'James T.',stars:4,text:'Great product, fast delivery. The color is exactly as shown in the photos.',date:'1 week ago'},{name:'Layla R.',stars:5,text:'Stunning quality for the price. Received many compliments!',date:'2 weeks ago'}].map(r => `
+    <div class="border-t border-zinc-100 pt-4 mb-4">
+      <div class="flex items-center justify-between mb-1">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 bg-zinc-100 rounded-full flex items-center justify-center text-xs font-bold">${r.name[0]}</div>
+          <span class="text-sm font-semibold">${r.name}</span>
+        </div>
+        <span class="text-xs text-zinc-400">${r.date}</span>
+      </div>
+      <div class="stars text-xs mb-1">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+      <p class="text-sm text-zinc-500">${r.text}</p>
+    </div>`).join('')}
+  `;
+
+  // Related
+  const related = PRODUCTS.filter(pp => pp.id !== p.id && pp.category === p.category).slice(0,4);
+  if (related.length < 4) related.push(...PRODUCTS.filter(pp => pp.id !== p.id && !related.find(r => r.id === pp.id)).slice(0, 4 - related.length));
+  document.getElementById('related-grid').innerHTML = related.map(rp => `
+    <div class="prod-card cursor-pointer" onclick="openProduct(${rp.id})">
+      <div class="relative overflow-hidden aspect-[3/4]"><img src="${rp.img}" class="card-img w-full h-full object-cover"></div>
+      <div class="p-4"><h3 class="font-serif text-sm font-bold mb-1">${rp.name}</h3><span class="font-bold text-sm">$${rp.price}</span></div>
+    </div>`).join('');
+
+  showPage('detail');
+  lucide.createIcons();
+}
+function switchImg(thumb, src) {
+  document.getElementById('detail-main-img').src = src;
+  document.querySelectorAll('.img-thumb').forEach(t => t.classList.remove('active'));
+  thumb.classList.add('active');
+}
+function selectDetailColor(el, c) {
+  document.querySelectorAll('.cd-swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active'); selectedColor = c;
+  document.getElementById('selected-color-label').textContent = c;
+}
+function selectDetailSize(el, s) {
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active'); selectedSize = s;
+  document.getElementById('selected-size-label').textContent = s;
+}
+function changeQty(d) { qty = Math.max(1, qty + d); document.getElementById('qty-display').textContent = qty; }
+function toggleWishDetail() {
+  const p = currentProduct;
+  const icon = document.getElementById('wish-icon-detail');
+  if (wishlist.has(p.id)) { wishlist.delete(p.id); icon.setAttribute('fill','none'); icon.setAttribute('stroke','#71717a'); showToast('Removed from wishlist'); }
+  else { wishlist.add(p.id); icon.setAttribute('fill','#ef4444'); icon.setAttribute('stroke','#ef4444'); showToast('Added to wishlist ♥'); }
+}
+function addToCartFromDetail() {
+  if (currentProduct.sizes.length > 0 && !selectedSize) { showToast('Please select a size'); return; }
+  addToCart(currentProduct, selectedSize || 'One Size', selectedColor, qty);
+}
+function buyNowFromDetail() {
+  if (currentProduct.sizes.length > 0 && !selectedSize) { showToast('Please select a size'); return; }
+  addToCart(currentProduct, selectedSize || 'One Size', selectedColor, qty);
+  showPage('checkout'); renderCheckoutSummary(); resetCheckoutSteps();
+}
+function quickAdd(id) { const p = PRODUCTS.find(x => x.id === id); addToCart(p, p.sizes[0] || 'One Size', p.colors[0], 1); }
+
+// ============================
+// CART
+// ============================
+function addToCart(product, size, color, quantity) {
+  const existing = cart.find(c => c.id === product.id && c.size === size && c.color === color);
+  if (existing) existing.qty += quantity;
+  else cart.push({ id: product.id, name: product.name, price: product.price, img: product.img, size, color, qty: quantity });
+  updateCartUI();
+  showToast(`"${product.name}" added to cart`);
+}
+function updateCartUI() {
+  const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const count = cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById('cart-count').textContent = count;
+  document.getElementById('cart-total').textContent = `$${total.toFixed(2)}`;
+  document.getElementById('cart-item-count').textContent = `(${count} item${count !== 1 ? 's' : ''})`;
+  document.getElementById('cart-items-list').innerHTML = cart.length === 0 ?
+    `<div class="text-center py-12 text-zinc-400"><i data-lucide="shopping-bag" stroke-width="1" class="w-12 h-12 mx-auto mb-3 opacity-40"></i><p class="text-sm">Your cart is empty</p></div>` :
+    cart.map((item, i) => `
+      <div class="flex gap-3 items-start">
+        <img src="${item.img}" class="w-16 h-20 object-cover rounded-xl flex-shrink-0">
+        <div class="flex-1 min-w-0">
+          <p class="font-semibold text-sm text-zinc-900 leading-tight">${item.name}</p>
+          <p class="text-xs text-zinc-400 mt-0.5">${item.color ? item.color+' · ' : ''}${item.size}</p>
+          <div class="flex items-center justify-between mt-2">
+            <div class="flex items-center gap-2">
+              <button class="qty-btn w-7 h-7 text-xs" onclick="cartQty(${i},-1)">−</button>
+              <span class="text-xs font-semibold w-4 text-center">${item.qty}</span>
+              <button class="qty-btn w-7 h-7 text-xs" onclick="cartQty(${i},1)">+</button>
+            </div>
+            <span class="text-sm font-bold">$${(item.price * item.qty).toFixed(2)}</span>
+          </div>
+        </div>
+        <button onclick="removeFromCart(${i})" class="text-zinc-300 hover:text-zinc-600 transition-colors mt-0.5"><i data-lucide="x" stroke-width="2" class="w-4 h-4"></i></button>
+      </div>`).join('');
+  lucide.createIcons();
+}
+function cartQty(i, d) { cart[i].qty = Math.max(1, cart[i].qty + d); updateCartUI(); }
+function removeFromCart(i) { cart.splice(i, 1); updateCartUI(); }
+function openCart() { document.getElementById('cart-overlay').classList.add('show'); document.getElementById('cart-drawer').classList.add('open'); }
+function closeCart() { document.getElementById('cart-overlay').classList.remove('show'); document.getElementById('cart-drawer').classList.remove('open'); }
+
+// ============================
+// CHECKOUT
+// ============================
+function renderCheckoutSummary() {
+  const items = document.getElementById('summary-items');
+  const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const tax = subtotal * 0.08;
+  const total = subtotal + tax + deliveryPrice - promoDiscount;
+  items.innerHTML = cart.map(item => `
+    <div class="flex items-center gap-3">
+      <img src="${item.img}" class="w-14 h-18 object-cover rounded-xl flex-shrink-0" style="height:68px">
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-semibold leading-tight truncate">${item.name}</p>
+        <p class="text-xs text-zinc-400">${item.color ? item.color+' · ' : ''}${item.size} · Qty ${item.qty}</p>
+      </div>
+      <span class="text-sm font-bold flex-shrink-0">$${(item.price * item.qty).toFixed(2)}</span>
+    </div>`).join('') || `<p class="text-sm text-zinc-400 text-center py-4">No items in cart</p>`;
+  document.getElementById('summary-subtotal').textContent = `$${subtotal.toFixed(2)}`;
+  document.getElementById('summary-shipping').textContent = deliveryPrice === 0 ? 'Free' : `$${deliveryPrice.toFixed(2)}`;
+  document.getElementById('summary-tax').textContent = `$${tax.toFixed(2)}`;
+  document.getElementById('summary-total').textContent = `$${Math.max(0, total).toFixed(2)}`;
+}
+function selectDelivery(el, type, price) {
+  document.querySelectorAll('.del-opt').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  deliveryPrice = price;
+  deliveryMethod = el.dataset.method;
+  deliveryETA = type === 'standard' ? '5–7 business days' : type === 'express' ? '2–3 business days' : type === 'overnight' ? 'Next business day' : 'Ready in 2 hours';
+  renderCheckoutSummary();
+}
+function goToPayment() {
+  if (!document.getElementById('fname').value || !document.getElementById('email').value || !document.getElementById('address').value) {
+    showToast('Please fill in required fields'); return;
+  }
+  document.getElementById('checkout-step-delivery').classList.add('hidden');
+  document.getElementById('checkout-step-payment').classList.remove('hidden');
+  document.getElementById('step2-dot').className = 'step-dot done'; document.getElementById('step2-dot').textContent = '✓';
+  document.getElementById('line2').classList.add('done');
+  document.getElementById('step3-dot').className = 'step-dot current'; document.getElementById('step3-dot').textContent = '3';
+  document.getElementById('pay-address-display').textContent = `${document.getElementById('address').value}, ${document.getElementById('city').value || 'City'}`;
+  document.getElementById('pay-method-display').textContent = deliveryMethod;
+  currentStep = 'payment';
+  window.scrollTo(0,0);
+}
+function backToDelivery() {
+  document.getElementById('checkout-step-payment').classList.add('hidden');
+  document.getElementById('checkout-step-delivery').classList.remove('hidden');
+  document.getElementById('step2-dot').className = 'step-dot current'; document.getElementById('step2-dot').textContent = '2';
+  document.getElementById('line2').classList.remove('done');
+  document.getElementById('step3-dot').className = 'step-dot pending'; document.getElementById('step3-dot').textContent = '3';
+  currentStep = 'delivery';
+}
+function resetCheckoutSteps() {
+  document.getElementById('checkout-step-delivery').classList.remove('hidden');
+  document.getElementById('checkout-step-payment').classList.add('hidden');
+  document.getElementById('checkout-step-confirm').classList.add('hidden');
+  document.getElementById('step2-dot').className = 'step-dot current'; document.getElementById('step2-dot').textContent = '2';
+  document.getElementById('step3-dot').className = 'step-dot pending'; document.getElementById('step3-dot').textContent = '3';
+  document.getElementById('step4-dot').className = 'step-dot pending'; document.getElementById('step4-dot').textContent = '4';
+  document.getElementById('line2').classList.remove('done');
+  document.getElementById('line3').classList.remove('done');
+  currentStep = 'delivery';
+}
+function selectPayMethod(el, type) {
+  document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('active'));
+  el.classList.add('active'); currentPayMethod = type;
+  const cardForm = document.getElementById('card-form');
+  const altForm = document.getElementById('alt-pay-form');
+  const msgs = { paypal:'You will be redirected to PayPal to complete your payment securely.', apple:'Use Touch ID or Face ID to pay with Apple Pay.', klarna:'Pay in 4 interest-free installments with Klarna.' };
+  if (type === 'card') { cardForm.classList.remove('hidden'); altForm.classList.add('hidden'); }
+  else { cardForm.classList.add('hidden'); altForm.classList.remove('hidden'); document.getElementById('alt-pay-msg').textContent = msgs[type]; }
+}
+function formatCard(input) {
+  let v = input.value.replace(/\D/g,'').substring(0,16);
+  input.value = v.replace(/(.{4})/g,'$1 ').trim();
+  document.getElementById('card-num-display').textContent = (v + '•'.repeat(16-v.length)).replace(/(.{4})/g,'$1 ').trim() || '•••• •••• •••• ••••';
+}
+function formatExp(input) {
+  let v = input.value.replace(/\D/g,'');
+  if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2,4);
+  input.value = v;
+  document.getElementById('card-exp-display').textContent = v || 'MM / YY';
+}
+function applyPromo() {
+  const code = document.getElementById('promo-input').value.toUpperCase().trim();
+  const msg = document.getElementById('promo-msg');
+  msg.classList.remove('hidden');
+  const codes = { 'TREND20': 0.20, 'STYLE10': 0.10, 'WELCOME15': 0.15 };
+  if (codes[code]) {
+    const subtotal = cart.reduce((s,c) => s+c.price*c.qty, 0);
+    promoDiscount = subtotal * codes[code];
+    msg.textContent = `✓ "${code}" applied — ${codes[code]*100}% off!`;
+    msg.className = 'text-xs mt-2 text-emerald-600';
+    document.getElementById('summary-discount-row').style.cssText = '';
+    document.getElementById('summary-discount').textContent = `−$${promoDiscount.toFixed(2)}`;
+  } else {
+    promoDiscount = 0;
+    msg.textContent = '✗ Invalid promo code. Try TREND20, STYLE10 or WELCOME15.';
+    msg.className = 'text-xs mt-2 text-red-500';
+  }
+  renderCheckoutSummary();
+}
+function placeOrder() {
+  if (currentPayMethod === 'card') {
+    const num = document.getElementById('card-number').value.replace(/\s/g,'');
+    if (num.length < 16) { showToast('Please enter a valid card number'); return; }
+    if (!document.getElementById('card-exp').value) { showToast('Please enter expiry date'); return; }
+    if (!document.getElementById('card-cvv').value) { showToast('Please enter CVV'); return; }
+  }
+  document.getElementById('checkout-step-payment').classList.add('hidden');
+  document.getElementById('checkout-step-confirm').classList.remove('hidden');
+  document.getElementById('step3-dot').className = 'step-dot done'; document.getElementById('step3-dot').textContent = '✓';
+  document.getElementById('line3').classList.add('done');
+  document.getElementById('step4-dot').className = 'step-dot current';
+  document.getElementById('confirm-email').textContent = document.getElementById('email').value || 'you@email.com';
+  document.getElementById('confirm-order-num').textContent = '#TZ' + Math.floor(100000 + Math.random()*900000);
+  document.getElementById('confirm-delivery').textContent = deliveryMethod;
+  document.getElementById('confirm-eta').textContent = deliveryETA;
+  cart = []; updateCartUI();
+  window.scrollTo(0,0);
+}
+
+// ============================
+// INIT
+// ============================
+renderProducts(PRODUCTS);
+updateCartUI();
+renderCheckoutSummary();
+lucide.createIcons();
+</script>
+</body>
+</html>
